@@ -11311,8 +11311,8 @@ paths:
     delete:
       tags:
         - Enrollment Admin / Registrations
-      summary: "Takes one Application out of consideration on a Registration (AB#19823): a soft delete that keeps the entry and its\r\npreference rank, so it can be recovered. The body is optional: `{ \"note\": \"...\" }` records why."
-      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Rejected or Exited. Returns\r\nthe whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
+      summary: "Removes one Application from a Registration (AB#19823, AB#19879): a soft delete that keeps the entry and its\r\npreference rank, so it can be recovered. The body is required: `{ \"note\": \"...\" }` records why."
+      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Rejected or Exited, and once\r\na lottery has run for the application: only an offer status of Pending can be removed (AB#19879). A removed\r\napplication takes no other staff change until it is recovered. Only the personas with Full access to\r\nRegistrations (Campus Admin, Campus Admin Plus, District Admin, System Admin, Super Admin) may call it. Returns\r\nthe whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
       operationId: DeleteEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -11368,13 +11368,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '200':
-          description: The application was deleted.
+          description: The application was removed.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationResponse'
         '400':
-          description: 'Bad Request. The note is longer than 1,000 characters.'
+          description: 'Bad Request. The reason is missing, blank or longer than 1,000 characters.'
           content:
             application/json:
               schema:
@@ -11386,7 +11386,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: The registration is Rejected or Exited.
+          description: 'The registration is Rejected or Exited, or the application''s offer status is not Pending.'
           content:
             application/json:
               schema:
@@ -52522,15 +52522,17 @@ components:
       additionalProperties: false
       description: The body of staff's change to an Application's decision status (AB#19814).
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationDeleteRequestDto:
+      required:
+        - note
       type: object
       properties:
         note:
           maxLength: 1000
+          minLength: 1
           type: string
-          description: 'Why the application was taken out of consideration, at most 1,000 characters. Omit or leave empty for none.'
-          nullable: true
+          description: 'Why the application was removed, at most 1,000 characters. Required (AB#19879).'
       additionalProperties: false
-      description: The optional body of staff's delete of an Application (AB#19823).
+      description: 'The body of staff''s removal of an Application (AB#19823, AB#19879).'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationEligibilityRequestDto:
       required:
         - eligibilityStatus
