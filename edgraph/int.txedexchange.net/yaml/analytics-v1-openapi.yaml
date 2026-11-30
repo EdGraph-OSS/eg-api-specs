@@ -3417,6 +3417,10 @@ components:
         dmsPublicBaseUrl:
           type: string
           nullable: true
+        kafkaCdc:
+          type: boolean
+          description: The surface has its own Kafka CDC lane; Kafka streaming can be chosen for its new instances.
+          nullable: true
       additionalProperties: false
     EdfiAdminApi.EdfiAdmin.V1.EdFiConnectionTier:
       type: object
