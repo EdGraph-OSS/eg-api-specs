@@ -51502,6 +51502,10 @@ components:
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.EnrollmentWindowRequestDto'
           nullable: true
+        lotteryRunDateTime:
+          type: string
+          description: "When the lottery runs: an ISO-8601 instant with its offset, after the\r\n            Application window closes. Omit for none. Not allowed on the current year's round."
+          nullable: true
       additionalProperties: false
       description: "Creates a round. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateApplicationRoundRequestDto.Windows are written in the same call, so the round never exists\r\nwithout the dates it was created with; none of them may depend on another window - a gated window\r\nis added afterwards. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateApplicationRoundRequestDto.ProgramIds are the programs parents/guardians can apply to in the\r\nround; the service refuses an id it does not know, and a program that serves none of\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateApplicationRoundRequestDto.Grades. Omitted EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateApplicationRoundRequestDto.RegistrationOptions means all four off."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateContactRequestDto:
@@ -52259,8 +52263,11 @@ components:
           nullable: true
         alert:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RoundAlertRequestDto'
+        lotteryRunDateTime:
+          type: string
+          nullable: true
       additionalProperties: false
-      description: "Replaces label, grades, programs, registration options, pathways and alert: the round's programs\r\nbecome exactly EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto.ProgramIds, so a program left out is removed, and omitted\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto.RegistrationOptions turns all four off. Code and school year are the round's identity\r\nand cannot change - duplicate the round into another school year instead."
+      description: "Replaces label, grades, programs, registration options, pathways, alert and lottery run date: the round's programs\r\nbecome exactly EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto.ProgramIds, so a program left out is removed, and omitted\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto.RegistrationOptions turns all four off. Code and school year are the round's identity\r\nand cannot change - duplicate the round into another school year instead. An omitted\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto.LotteryRunDateTime clears it."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateCapacityRequestDto:
       required:
         - rows
@@ -53982,8 +53989,12 @@ components:
             type: string
         alert:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RoundAlertDto'
+        lotteryRunDateTime:
+          type: string
+          format: date-time
+          nullable: true
       additionalProperties: false
-      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades."
+      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDtoPaginatedItemsViewModel:
       type: object
       properties:
