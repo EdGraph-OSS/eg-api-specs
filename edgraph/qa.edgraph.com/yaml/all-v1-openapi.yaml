@@ -20603,6 +20603,71 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/edfiadmin/instances/{instanceId}/applications/{applicationId}/apiclients/{apiClientId}':
+    delete:
+      tags:
+        - Instances / Applications
+      summary: Deletes one of an Ed-Fi v8 application's API clients. An application always keeps at least one.
+      operationId: DeleteApplicationApiClientAsync
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: instanceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: applicationId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: apiClientId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '401':
+          description: Unauthorized. The request requires authentication. The OAuth bearer token was either not provided or is invalid. The operation may succeed once authentication has been successfully completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden. The request cannot be completed in the current authorization context. Contact your administrator if you believe this operation should be allowed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: An unhandled error occurred on the server.See the response body for details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The API client was deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdfiAdminApi.EdfiAdmin.V1.DeleteApplicationApiClientResponse'
+        '400':
+          description: Bad Request. The API client is the application's last one.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
     get:
       tags:
         - Instances / Applications
@@ -20786,6 +20851,79 @@ paths:
                 $ref: '#/components/schemas/EdfiAdminApi.EdfiAdmin.V1.EdFiApplicationApiClientProfileResponsePaginatedItemsViewModel'
         '400':
           description: Bad Request. The request was invalid and cannot be completed. See the response body for specific validation errors. This will typically be an issue with the query parameters or the request body values.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+    post:
+      tags:
+        - Instances / Applications
+      summary: Adds an API client to an Ed-Fi v8 application. The response holds the client's secret; it is not shown again.
+      operationId: CreateApplicationApiClientAsync
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: instanceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: applicationId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.EdFiAdminController+CreateApplicationApiClientBody'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.EdFiAdminController+CreateApplicationApiClientBody'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.EdFiAdminController+CreateApplicationApiClientBody'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.EdFiAdminController+CreateApplicationApiClientBody'
+      responses:
+        '401':
+          description: Unauthorized. The request requires authentication. The OAuth bearer token was either not provided or is invalid. The operation may succeed once authentication has been successfully completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden. The request cannot be completed in the current authorization context. Contact your administrator if you believe this operation should be allowed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: An unhandled error occurred on the server.See the response body for details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The API client was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdfiAdminApi.EdfiAdmin.V1.CreateApplicationApiClientResponse'
+        '400':
+          description: Bad Request. The name is missing or longer than 50 characters.
           content:
             application/json:
               schema:
@@ -59166,6 +59304,14 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.EdFiAdminController+CreateApplicationApiClientBody:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: The body of an add-API-client request.
     EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.SetMySettingRequestBody:
       type: object
       properties:
@@ -61572,6 +61718,19 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    EdfiAdminApi.EdfiAdmin.V1.CreateApplicationApiClientResponse:
+      type: object
+      properties:
+        apiClientId:
+          type: integer
+          format: int32
+        key:
+          type: string
+          nullable: true
+        secret:
+          type: string
+          nullable: true
+      additionalProperties: false
     EdfiAdminApi.EdfiAdmin.V1.CreateDescriptorMappingRequest:
       type: object
       properties:
@@ -61904,6 +62063,13 @@ components:
         - GeneralPurpose
         - BusinessCritical
       type: string
+    EdfiAdminApi.EdfiAdmin.V1.DeleteApplicationApiClientResponse:
+      type: object
+      properties:
+        apiClientId:
+          type: integer
+          format: int32
+      additionalProperties: false
     EdfiAdminApi.EdfiAdmin.V1.DescriptorCreatedResponse:
       type: object
       properties:
