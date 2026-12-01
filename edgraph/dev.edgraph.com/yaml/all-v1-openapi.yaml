@@ -11307,6 +11307,140 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/applications/{applicationId}/siblingattendingoverride':
+    delete:
+      tags:
+        - Enrollment Admin / Registrations
+      summary: "Removes staff's override of one Application's sibling attending flag (AB#19881), so the calculated\r\n`siblingAttending` counts again and the priority is worked out from it. Removing an override that is not\r\nset changes nothing."
+      description: 'Returns the whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does.'
+      operationId: DeleteEnrollmentRegistrationApplicationSiblingAttendingOverride
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: applicationId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The override was removed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationResponse'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+    put:
+      tags:
+        - Enrollment Admin / Registrations
+      summary: "Sets staff's override of one Application's sibling attending flag (AB#19881). Body:\r\n`{ \"siblingAttendingOverride\": true }` to confirm a sibling attending, `false` to reject one."
+      description: "The override is kept beside the calculated `siblingAttending` and never replaces it; no route writes\r\n`siblingAttending`. While an override is set it is what the priority reads, and the service works the\r\npriority out again in the same save. Returns the whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken)\r\ndoes, with both values on the application."
+      operationId: UpdateEnrollmentRegistrationApplicationSiblingAttendingOverride
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: applicationId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The application was updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationResponse'
+        '400':
+          description: Bad Request. The override is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/applications/{applicationId}':
     delete:
       tags:
@@ -52890,6 +53024,16 @@ components:
           format: int32
       additionalProperties: false
       description: The body of an Application program rank (AB#19617).
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto:
+      required:
+        - siblingAttendingOverride
+      type: object
+      properties:
+        siblingAttendingOverride:
+          type: boolean
+          description: "True when staff confirm a sibling attending, false when they reject one. While set, it is what the priority reads in\r\nplace of the calculated `siblingAttending`."
+      additionalProperties: false
+      description: 'The body of staff''s override of an Application''s sibling attending flag (AB#19881). The override is removed with DELETE, not with a null.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationConsolidateApplicationDto:
       type: object
       properties:
@@ -66504,6 +66648,10 @@ components:
         siblingAttending:
           type: boolean
           description: "A sibling is going next year to the school of this application's program (AB#19756): another student linked to\r\none of the registration's contacts has it as their next school. Set when the registration is submitted; false\r\nuntil then and when there is none. Read-only: no request carries it."
+        siblingAttendingOverride:
+          type: boolean
+          description: "Staff's override of siblingAttending (AB#19881): true or false while staff have overridden it, unset when they\r\nhave not. While set, it is what the priority reads. Set only by UpdateRegistrationApplicationSiblingAttendingOverride."
+          nullable: true
       additionalProperties: false
       description: "One Program-seat choice on a Registration - zero-to-many, independently accepted or declined. See\r\nAcceptRegistrationApplication / DeclineRegistrationApplication / GetRegistrationApplications."
     EnrollmentApi.EnrollmentRegistrations.V1.RegistrationApplicationsListResponse:
