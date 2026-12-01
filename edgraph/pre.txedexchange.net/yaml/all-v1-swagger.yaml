@@ -7974,7 +7974,7 @@ paths:
             format: uuid
         - name: schoolYear
           in: query
-          description: Optional. Defaults to the district's current school year.
+          description: 'Optional. Defaults to the district''s next school year, the only year capacity is set for.'
           schema:
             type: string
             default: ''
@@ -11307,12 +11307,146 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/applications/{applicationId}/siblingattendingoverride':
+    delete:
+      tags:
+        - Enrollment Admin / Registrations
+      summary: "Removes staff's override of one Application's sibling attending flag (AB#19881), so the calculated\r\n`siblingAttending` counts again and the priority is worked out from it. Removing an override that is not\r\nset changes nothing."
+      description: 'Returns the whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does.'
+      operationId: DeleteEnrollmentRegistrationApplicationSiblingAttendingOverride
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: applicationId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The override was removed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationResponse'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+    put:
+      tags:
+        - Enrollment Admin / Registrations
+      summary: "Sets staff's override of one Application's sibling attending flag (AB#19881). Body:\r\n`{ \"siblingAttendingOverride\": true }` to confirm a sibling attending, `false` to reject one."
+      description: "The override is kept beside the calculated `siblingAttending` and never replaces it; no route writes\r\n`siblingAttending`. While an override is set it is what the priority reads, and the service works the\r\npriority out again in the same save. Returns the whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken)\r\ndoes, with both values on the application."
+      operationId: UpdateEnrollmentRegistrationApplicationSiblingAttendingOverride
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: applicationId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The application was updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationResponse'
+        '400':
+          description: Bad Request. The override is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/applications/{applicationId}':
     delete:
       tags:
         - Enrollment Admin / Registrations
-      summary: "Takes one Application out of consideration on a Registration (AB#19823): a soft delete that keeps the entry and its\r\npreference rank, so it can be recovered. The body is optional: `{ \"note\": \"...\" }` records why."
-      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Rejected or Exited. Returns\r\nthe whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
+      summary: "Removes one Application from a Registration (AB#19823, AB#19879): a soft delete that keeps the entry and its\r\npreference rank, so it can be recovered. The body is required: `{ \"note\": \"...\" }` records why."
+      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Rejected or Exited, and once\r\na lottery has run for the application: only an offer status of Pending can be removed (AB#19879). A removed\r\napplication takes no other staff change until it is recovered. Only the personas with Full access to\r\nRegistrations (Campus Admin, Campus Admin Plus, District Admin, System Admin, Super Admin) may call it. Returns\r\nthe whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
       operationId: DeleteEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -11368,13 +11502,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '200':
-          description: The application was deleted.
+          description: The application was removed.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationResponse'
         '400':
-          description: 'Bad Request. The note is longer than 1,000 characters.'
+          description: 'Bad Request. The reason is missing, blank or longer than 1,000 characters.'
           content:
             application/json:
               schema:
@@ -11386,7 +11520,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: The registration is Rejected or Exited.
+          description: 'The registration is Rejected or Exited, or the application''s offer status is not Pending.'
           content:
             application/json:
               schema:
@@ -51926,15 +52060,17 @@ components:
       additionalProperties: false
       description: The body of staff's change to an Application's decision status (AB#19814).
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationDeleteRequestDto:
+      required:
+        - note
       type: object
       properties:
         note:
           maxLength: 1000
+          minLength: 1
           type: string
-          description: 'Why the application was taken out of consideration, at most 1,000 characters. Omit or leave empty for none.'
-          nullable: true
+          description: 'Why the application was removed, at most 1,000 characters. Required (AB#19879).'
       additionalProperties: false
-      description: The optional body of staff's delete of an Application (AB#19823).
+      description: 'The body of staff''s removal of an Application (AB#19823, AB#19879).'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationEligibilityRequestDto:
       required:
         - eligibilityStatus
@@ -51984,6 +52120,16 @@ components:
           format: int32
       additionalProperties: false
       description: The body of an Application program rank (AB#19617).
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationApplicationSiblingAttendingOverrideRequestDto:
+      required:
+        - siblingAttendingOverride
+      type: object
+      properties:
+        siblingAttendingOverride:
+          type: boolean
+          description: "True when staff confirm a sibling attending, false when they reject one. While set, it is what the priority reads in\r\nplace of the calculated `siblingAttending`."
+      additionalProperties: false
+      description: 'The body of staff''s override of an Application''s sibling attending flag (AB#19881). The override is removed with DELETE, not with a null.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RegistrationConsolidateApplicationDto:
       type: object
       properties:
@@ -55079,9 +55225,6 @@ components:
         programDescription:
           type: string
           nullable: true
-        programNextSteps:
-          type: string
-          nullable: true
       additionalProperties: false
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ProgramListItemDto:
       type: object
@@ -55127,9 +55270,6 @@ components:
         isOutOfDistrictNotAllowed:
           type: boolean
         programDescription:
-          type: string
-          nullable: true
-        programNextSteps:
           type: string
           nullable: true
       additionalProperties: false
@@ -55661,8 +55801,12 @@ components:
         url:
           type: string
           nullable: true
+        requiresReview:
+          type: boolean
+        requiresAcknowledgment:
+          type: boolean
       additionalProperties: false
-      description: "One requirement, as embedded on the program, identified by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.RequirementId: the requirements row.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.IsRequired is copied from that row when the program is saved; false means optional.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.Url is copied the same way, and set only on a `url` requirement."
+      description: "One requirement, as embedded on the program, identified by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.RequirementId: the requirements row.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.IsRequired is copied from that row when the program is saved; false means optional.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.Url is copied the same way, and set only on a `url` requirement. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.RequiresReview is\r\ncopied too. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto.RequiresAcknowledgment is true for an `information` requirement, which the family\r\nacknowledges (AB#19901); the enrollment service sets it from the type."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto:
       type: object
       properties:
@@ -55713,8 +55857,10 @@ components:
           nullable: true
         isDeleted:
           type: boolean
+        requiresAcknowledgment:
+          type: boolean
       additionalProperties: false
-      description: "Something a family must satisfy for a program. Programs embed a copy of it\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto), where `requirementId` is this row's EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Id.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequirementType is one of `document`, `url`, `information` or\r\n`event`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsUploadEnabled can only be true for a `document` or an `event`.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsRequired false means the requirement is optional. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Url is the online\r\nform of a `url` requirement, absent for other types. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsDistrictWide marks a\r\nrequirement every registration must meet; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequiresReview says staff verify the document."
+      description: "Something a family must satisfy for a program. Programs embed a copy of it\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto), where `requirementId` is this row's EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Id.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequirementType is one of `document`, `url`, `information` or\r\n`event`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsUploadEnabled can only be true for a `document` or an `event`.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsRequired false means the requirement is optional. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Url is the online\r\nform of a `url` requirement, absent for other types. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsDistrictWide marks a\r\nrequirement every registration must meet; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequiresReview says staff verify the document.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequiresAcknowledgment is true for an `information` requirement, which the family acknowledges\r\n(AB#19901); the enrollment service sets it from the type."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDtoPaginatedItemsViewModel:
       type: object
       properties:
@@ -65115,6 +65261,10 @@ components:
         siblingAttending:
           type: boolean
           description: "A sibling is going next year to the school of this application's program (AB#19756): another student linked to\r\none of the registration's contacts has it as their next school. Set when the registration is submitted; false\r\nuntil then and when there is none. Read-only: no request carries it."
+        siblingAttendingOverride:
+          type: boolean
+          description: "Staff's override of siblingAttending (AB#19881): true or false while staff have overridden it, unset when they\r\nhave not. While set, it is what the priority reads. Set only by UpdateRegistrationApplicationSiblingAttendingOverride."
+          nullable: true
       additionalProperties: false
       description: "One Program-seat choice on a Registration - zero-to-many, independently accepted or declined. See\r\nAcceptRegistrationApplication / DeclineRegistrationApplication / GetRegistrationApplications."
     EnrollmentApi.EnrollmentRegistrations.V1.RegistrationApplicationsListResponse:
