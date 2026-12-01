@@ -52244,6 +52244,7 @@ components:
       description: 'Adds (or updates, by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.AddAvailablePersonaRequestDto.Identifier) a persona in the tenant''s available personas.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.AddContactStudentRequestDto:
       required:
+        - enrollments
         - firstName
         - lastName
         - studentLocalCode
@@ -52279,29 +52280,15 @@ components:
         last4SSN:
           type: string
           nullable: true
-        nextAddress:
+        gender:
           type: string
           nullable: true
-        nextGradeLevel:
-          type: string
-          nullable: true
-        nextSchoolStateShortCode:
-          type: string
-          nullable: true
-        nextSchoolStateCode:
-          type: string
-          nullable: true
-        nextSchoolName:
-          type: string
-          nullable: true
-        nextSchoolAddress:
-          type: string
-          nullable: true
-        eligibilityCode:
-          type: string
-          nullable: true
-        eligibilityDescription:
-          type: string
+        address:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto'
+        enrollments:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
           nullable: true
         priority:
           maximum: 999
@@ -52325,24 +52312,7 @@ components:
         isEmergency:
           type: boolean
           nullable: true
-        nextProgramCode:
-          type: string
-          nullable: true
-        nextProgramName:
-          type: string
-          nullable: true
-        lastSchoolYearAttended:
-          type: string
-          nullable: true
-        nextSchoolZone:
-          enum:
-            - InDistrictZoned
-            - InDistrictOutOfZone
-            - OutOfDistrict
-            - Unverified
-          type: string
-          nullable: true
-      additionalProperties: false
+      additionalProperties: { }
       description: "The body of `POST .../contacts/{id}/students`: every field of EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto\r\n- the student is upserted by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.AddContactStudentRequestDto.StudentLocalCode exactly as `POST .../students` does -\r\nplus the link's relationship attributes. The attributes are optional: a new link defaults them\r\n(priority to the next position, the rest to empty/false) and an existing link keeps the ones left out."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.AddOrCreateStudentContactRequestDto:
       required:
@@ -53248,6 +53218,37 @@ components:
           nullable: true
       additionalProperties: false
       description: 'The body of an "act as contact" start (spec 2026-10-06 contact impersonation, T2).'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto:
+      type: object
+      properties:
+        studentStreetAddress:
+          type: string
+          nullable: true
+        studentAptUnit:
+          type: string
+          nullable: true
+        studentCity:
+          type: string
+          nullable: true
+        studentState:
+          type: string
+          nullable: true
+        studentZipCode:
+          type: string
+          nullable: true
+        studentAddressIsVerified:
+          type: boolean
+          nullable: true
+        studentAddressLatitude:
+          type: number
+          format: double
+          nullable: true
+        studentAddressLongitude:
+          type: number
+          format: double
+          nullable: true
+      additionalProperties: false
+      description: "Where the student lives (AB#19893), as the district's SIS sends it. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto.StudentAddressIsVerified and the\r\ncoordinates are stored as sent: EdGraph does not verify the address itself."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentContactLinkAttributesDto:
       type: object
       properties:
@@ -53275,6 +53276,58 @@ components:
           nullable: true
       additionalProperties: false
       description: "The optional body of the two link-existing POSTs - `POST .../students/{id}/contacts/{contactId}`\r\nand `POST .../contacts/{id}/students/{studentId}`: the link's relationship attributes only, with\r\nboth records named by their EdGraph record ids in the route. A new link defaults the attributes left\r\nout (priority to the next position, the rest to empty/false); an existing link keeps them."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto:
+      required:
+        - schoolYearCode
+        - schoolYearId
+      type: object
+      properties:
+        schoolYearId:
+          minLength: 1
+          type: string
+        schoolYearCode:
+          minLength: 1
+          type: string
+        schoolYearLabel:
+          type: string
+          nullable: true
+        gradeLevel:
+          type: string
+          nullable: true
+        schoolZone:
+          enum:
+            - InDistrictZoned
+            - InDistrictOutOfZone
+            - OutOfDistrict
+            - Unverified
+          type: string
+          nullable: true
+        schoolStateShortCode:
+          type: string
+          nullable: true
+        schoolStateCode:
+          type: string
+          nullable: true
+        schoolName:
+          type: string
+          nullable: true
+        schoolAddress:
+          type: string
+          nullable: true
+        programCode:
+          type: string
+          nullable: true
+        programName:
+          type: string
+          nullable: true
+        eligibilityCode:
+          type: string
+          nullable: true
+        eligibilityDescription:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: "The student's placement for one school year (AB#19893): the most recent enrollment and the projected one.\r\nThe year is a row of the school year catalog (enrollment-svc-schoolyears): a body names it by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId, the row's id, and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode, its code (\"2027-2028\"), which must\r\nagree; a year the catalog does not hold is refused. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel is the catalog's label, sent back\r\non a student and not read from a body. Entries are told apart by the code's first year, and a body holds at most one\r\nper year. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned,\r\nInDistrictOutOfZone, OutOfDistrict or Unverified. EdGraph never works it out."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto:
       required:
         - grades
@@ -53832,6 +53885,7 @@ components:
       description: "The body of a student-contact association update - the association attributes only, on the same\r\nfull-replacement terms as EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateContactStudentRequestDto."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateStudentRequestDto:
       required:
+        - enrollments
         - firstName
         - id
         - lastName
@@ -53867,48 +53921,17 @@ components:
         last4SSN:
           type: string
           nullable: true
-        nextAddress:
+        gender:
           type: string
           nullable: true
-        nextGradeLevel:
-          type: string
+        address:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto'
+        enrollments:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
           nullable: true
-        nextSchoolStateShortCode:
-          type: string
-          nullable: true
-        nextSchoolStateCode:
-          type: string
-          nullable: true
-        nextSchoolName:
-          type: string
-          nullable: true
-        nextSchoolAddress:
-          type: string
-          nullable: true
-        eligibilityCode:
-          type: string
-          nullable: true
-        eligibilityDescription:
-          type: string
-          nullable: true
-        nextProgramCode:
-          type: string
-          nullable: true
-        nextProgramName:
-          type: string
-          nullable: true
-        lastSchoolYearAttended:
-          type: string
-          nullable: true
-        nextSchoolZone:
-          enum:
-            - InDistrictZoned
-            - InDistrictOutOfZone
-            - OutOfDistrict
-            - Unverified
-          type: string
-          nullable: true
-      additionalProperties: false
+      additionalProperties: { }
       description: "The body of a student update. As EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto, contact association is\r\nmanaged exclusively through the `/students/{id}/contacts` sub-resource, not through this call."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertSchoolRequestDto:
       required:
@@ -54108,6 +54131,7 @@ components:
       description: The body of a school creation or update.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto:
       required:
+        - enrollments
         - firstName
         - lastName
         - studentLocalCode
@@ -54143,48 +54167,17 @@ components:
         last4SSN:
           type: string
           nullable: true
-        nextAddress:
+        gender:
           type: string
           nullable: true
-        nextGradeLevel:
-          type: string
+        address:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto'
+        enrollments:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
           nullable: true
-        nextSchoolStateShortCode:
-          type: string
-          nullable: true
-        nextSchoolStateCode:
-          type: string
-          nullable: true
-        nextSchoolName:
-          type: string
-          nullable: true
-        nextSchoolAddress:
-          type: string
-          nullable: true
-        eligibilityCode:
-          type: string
-          nullable: true
-        eligibilityDescription:
-          type: string
-          nullable: true
-        nextProgramCode:
-          type: string
-          nullable: true
-        nextProgramName:
-          type: string
-          nullable: true
-        lastSchoolYearAttended:
-          type: string
-          nullable: true
-        nextSchoolZone:
-          enum:
-            - InDistrictZoned
-            - InDistrictOutOfZone
-            - OutOfDistrict
-            - Unverified
-          type: string
-          nullable: true
-      additionalProperties: false
+      additionalProperties: { }
       description: "The body of a student upsert, keyed by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto.ExternalDataSourceStudentId when sent, else by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto.StudentLocalCode (the district's SIS code). Contact association is managed\r\nexclusively through the `/students/{id}/contacts` sub-resource, not through this call."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.WindowDependencyRequestDto:
       type: object
@@ -57396,39 +57389,17 @@ components:
         last4SSN:
           type: string
           nullable: true
-        nextAddress:
+        gender:
           type: string
           nullable: true
-        nextGradeLevel:
-          type: string
-          nullable: true
-        nextSchoolStateShortCode:
-          type: string
-          nullable: true
-        nextSchoolStateCode:
-          type: string
-          nullable: true
-        nextSchoolName:
-          type: string
-          nullable: true
-        nextSchoolAddress:
-          type: string
-          nullable: true
-        eligibilityCode:
-          type: string
-          nullable: true
-        eligibilityDescription:
-          type: string
-          nullable: true
-        nextProgramCode:
-          type: string
-          nullable: true
-        nextProgramName:
-          type: string
-          nullable: true
-        lastSchoolYearAttended:
-          type: string
-          nullable: true
+        address:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto'
+        enrollments:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
+        nextEnrollment:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
         contacts:
           type: array
           items:
@@ -57456,9 +57427,6 @@ components:
           nullable: true
         isDeleted:
           type: boolean
-        nextSchoolZone:
-          type: string
-          nullable: true
       additionalProperties: false
       description: "One students roster row. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.StudentListItemResponseDto.StudentId is the student record id, null for a student who so far\r\nexists only on a registration; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.StudentListItemResponseDto.RegistrationId is that registration, and null on a student record.\r\nBoth are always written, null included."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.StudentListItemResponseDtoPaginatedItemsViewModel:
@@ -57532,39 +57500,17 @@ components:
         last4SSN:
           type: string
           nullable: true
-        nextAddress:
+        gender:
           type: string
           nullable: true
-        nextGradeLevel:
-          type: string
-          nullable: true
-        nextSchoolStateShortCode:
-          type: string
-          nullable: true
-        nextSchoolStateCode:
-          type: string
-          nullable: true
-        nextSchoolName:
-          type: string
-          nullable: true
-        nextSchoolAddress:
-          type: string
-          nullable: true
-        eligibilityCode:
-          type: string
-          nullable: true
-        eligibilityDescription:
-          type: string
-          nullable: true
-        nextProgramCode:
-          type: string
-          nullable: true
-        nextProgramName:
-          type: string
-          nullable: true
-        lastSchoolYearAttended:
-          type: string
-          nullable: true
+        address:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto'
+        enrollments:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
+        nextEnrollment:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
         contacts:
           type: array
           items:
@@ -57592,9 +57538,6 @@ components:
           nullable: true
         isDeleted:
           type: boolean
-        nextSchoolZone:
-          type: string
-          nullable: true
       additionalProperties: false
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.UpdateCapacityResponseDto:
       type: object
