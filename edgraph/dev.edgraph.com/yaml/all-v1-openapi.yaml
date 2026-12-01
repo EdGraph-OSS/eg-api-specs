@@ -52454,8 +52454,7 @@ components:
           minLength: 1
           type: string
         schoolYear:
-          minLength: 1
-          type: string
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
         label:
           type: string
           nullable: true
@@ -52546,7 +52545,10 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.PolygonRequestDto'
         properties:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.FeederPatternPropertiesRequestDto'
+        schoolYear:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
       additionalProperties: false
+      description: Creates a feeder-pattern polygon.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto:
       required:
         - grades
@@ -52717,8 +52719,7 @@ components:
       type: object
       properties:
         schoolYear:
-          minLength: 1
-          type: string
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
       additionalProperties: false
       description: The school year the copy goes into.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.EndContactImpersonationRequestDto:
@@ -53162,6 +53163,18 @@ components:
           description: A current student stays in the program they are in.
       additionalProperties: false
       description: Which ways of registering a round offers. Each is on or off; one left out is off.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto:
+      type: object
+      properties:
+        schoolYearId:
+          type: string
+          format: uuid
+          nullable: true
+        schoolYearCode:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: "A school year as written: EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto.SchoolYearId names a row of the tenant's school-year catalog,\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto.SchoolYearCode its code (`2027-2028`). At least one is required; when both are sent the\r\nEnrollment Service requires them to name the same row."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SetContactEmployeeVerifiedRequestDto:
       required:
         - isEmployeeVerified
@@ -53470,7 +53483,10 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.PolygonRequestDto'
         properties:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.FeederPatternPropertiesRequestDto'
+        schoolYear:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
       additionalProperties: false
+      description: Replaces a feeder-pattern polygon.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto:
       required:
         - grades
@@ -55026,8 +55042,7 @@ components:
           type: string
           nullable: true
         schoolYear:
-          type: string
-          nullable: true
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.SchoolYearRefDto'
         label:
           type: string
           nullable: true
@@ -55074,10 +55089,8 @@ components:
           type: string
           format: date-time
           nullable: true
-        schoolYearRef:
-          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.SchoolYearRefDto'
       additionalProperties: false
-      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYearRef links the round to the tenant's school-year catalog; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear stays and\r\ncarries the same code. A round stored before the link existed has only its code in it."
+      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear is the round's school year from the tenant's school-year catalog\r\n(`{schoolYearId, schoolYearCode, schoolYearLabel}`); a round stored before the catalog link existed has only\r\nits code in it."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDtoPaginatedItemsViewModel:
       type: object
       properties:
@@ -55806,11 +55819,9 @@ components:
           type: boolean
           nullable: true
         schoolYear:
-          type: string
-          nullable: true
-        schoolYearRef:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.SchoolYearRefDto'
       additionalProperties: false
+      description: "One feeder-pattern polygon. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.FeederPatternDto.SchoolYear is the school year of the boundaries from the tenant's\r\nschool-year catalog (`{schoolYearId, schoolYearCode, schoolYearLabel}`); null when the polygon is untagged."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.FeederPatternDtoPaginatedItemsViewModel:
       type: object
       properties:
@@ -57210,7 +57221,7 @@ components:
           description: 'The school year''s label, `School Year 2027-28`.'
           nullable: true
       additionalProperties: false
-      description: "A link to one school year of the tenant's catalog, carried by a round or a feeder pattern beside its\r\n`schoolYear` code. A record stored before the link existed has only EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.SchoolYearRefDto.SchoolYearCode."
+      description: "A link to one school year of the tenant's catalog: the `schoolYear` of a round or a feeder pattern.\r\nA record stored before the link existed has only EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.SchoolYearRefDto.SchoolYearCode."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.SchoolYearResponseDto:
       type: object
       properties:
@@ -57369,11 +57380,6 @@ components:
         externalDataSourceStudentId:
           type: string
           nullable: true
-        allowedPathwayIds:
-          type: array
-          items:
-            type: string
-            format: uuid
         firstName:
           type: string
           nullable: true
@@ -57480,11 +57486,6 @@ components:
         externalDataSourceStudentId:
           type: string
           nullable: true
-        allowedPathwayIds:
-          type: array
-          items:
-            type: string
-            format: uuid
         firstName:
           type: string
           nullable: true
