@@ -7787,7 +7787,7 @@ components:
         enrollments:
           type: array
           items:
-            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto'
           nullable: true
         priority:
           maximum: 999
@@ -7941,7 +7941,7 @@ components:
       required:
         - code
         - grades
-        - schoolYear
+        - schoolYearCode
         - tenantId
       type: object
       properties:
@@ -7952,8 +7952,10 @@ components:
         code:
           minLength: 1
           type: string
-        schoolYear:
-          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
+        schoolYearCode:
+          minLength: 1
+          type: string
+          description: "The round's school year, by its code (`2027-2028`). The Enrollment Service links it\r\n            to the tenant's school-year catalog row (AB#19923) and fills in the row's id and label."
         label:
           type: string
           nullable: true
@@ -8044,8 +8046,10 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.PolygonRequestDto'
         properties:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.FeederPatternPropertiesRequestDto'
-        schoolYear:
-          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
+        schoolYearCode:
+          type: string
+          description: "The boundaries' school year, by its code (`2027-2028`). The Enrollment Service links\r\n            it to the tenant's school-year catalog row (AB#19923). Omit it to leave the polygon untagged."
+          nullable: true
       additionalProperties: false
       description: Creates a feeder-pattern polygon.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto:
@@ -8214,11 +8218,13 @@ components:
       description: Adds a school year to the tenant's catalog.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.DuplicateApplicationRoundRequestDto:
       required:
-        - schoolYear
+        - schoolYearCode
       type: object
       properties:
-        schoolYear:
-          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
+        schoolYearCode:
+          minLength: 1
+          type: string
+          description: 'The school year''s code (`2027-2028`), as on create.'
       additionalProperties: false
       description: The school year the copy goes into.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.EndContactImpersonationRequestDto:
@@ -8662,18 +8668,6 @@ components:
           description: A current student stays in the program they are in.
       additionalProperties: false
       description: Which ways of registering a round offers. Each is on or off; one left out is off.
-    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto:
-      type: object
-      properties:
-        schoolYearId:
-          type: string
-          format: uuid
-          nullable: true
-        schoolYearCode:
-          type: string
-          nullable: true
-      additionalProperties: false
-      description: "A school year as written: EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto.SchoolYearId names a row of the tenant's school-year catalog,\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto.SchoolYearCode its code (`2027-2028`). At least one is required; when both are sent the\r\nEnrollment Service requires them to name the same row."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SetContactEmployeeVerifiedRequestDto:
       required:
         - isEmployeeVerified
@@ -8789,20 +8783,57 @@ components:
       additionalProperties: false
       description: "The optional body of the two link-existing POSTs - `POST .../students/{id}/contacts/{contactId}`\r\nand `POST .../contacts/{id}/students/{studentId}`: the link's relationship attributes only, with\r\nboth records named by their EdGraph record ids in the route. A new link defaults the attributes left\r\nout (priority to the next position, the rest to empty/false); an existing link keeps them."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto:
-      required:
-        - schoolYearCode
-        - schoolYearId
       type: object
       properties:
         schoolYearId:
-          minLength: 1
           type: string
+          nullable: true
         schoolYearCode:
-          minLength: 1
           type: string
+          nullable: true
         schoolYearLabel:
           type: string
           nullable: true
+        gradeLevel:
+          type: string
+          nullable: true
+        schoolZone:
+          type: string
+          nullable: true
+        schoolStateShortCode:
+          type: string
+          nullable: true
+        schoolStateCode:
+          type: string
+          nullable: true
+        schoolName:
+          type: string
+          nullable: true
+        schoolAddress:
+          type: string
+          nullable: true
+        programCode:
+          type: string
+          nullable: true
+        programName:
+          type: string
+          nullable: true
+        eligibilityCode:
+          type: string
+          nullable: true
+        eligibilityDescription:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: "The student's placement for one school year (AB#19893), as a student is read back: the most recent enrollment and\r\nthe projected one. The year is a row of the school year catalog (enrollment-svc-schoolyears):\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId is the row's id, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode its code (\"2027-2028\") and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel its label. A write sends EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto instead.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or\r\nUnverified. EdGraph never works it out."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto:
+      required:
+        - schoolYearCode
+      type: object
+      properties:
+        schoolYearCode:
+          minLength: 1
+          type: string
         gradeLevel:
           type: string
           nullable: true
@@ -8839,7 +8870,7 @@ components:
           type: string
           nullable: true
       additionalProperties: false
-      description: "The student's placement for one school year (AB#19893): the most recent enrollment and the projected one.\r\nThe year is a row of the school year catalog (enrollment-svc-schoolyears): a body names it by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId, the row's id, and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode, its code (\"2027-2028\"), which must\r\nagree; a year the catalog does not hold is refused. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel is the catalog's label, sent back\r\non a student and not read from a body. Entries are told apart by the code's first year, and a body holds at most one\r\nper year. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned,\r\nInDistrictOutOfZone, OutOfDistrict or Unverified. EdGraph never works it out."
+      description: "The student's placement for one school year as a write sends it (AB#19923). The year is named by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolYearCode alone (\"2027-2028\"); the Enrollment service looks it up in the school year catalog\r\n(enrollment-svc-schoolyears) and stores the row's id and label, and refuses a year the catalog does not hold. Entries\r\nare told apart by the code's first year, and a body holds at most one per year. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolZone is AISD's\r\nzone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or Unverified. EdGraph never works it out."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto:
       required:
         - grades
@@ -8982,8 +9013,10 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.PolygonRequestDto'
         properties:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.FeederPatternPropertiesRequestDto'
-        schoolYear:
-          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SchoolYearInputDto'
+        schoolYearCode:
+          type: string
+          description: As on create.
+          nullable: true
       additionalProperties: false
       description: Replaces a feeder-pattern polygon.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto:
@@ -9444,7 +9477,7 @@ components:
         enrollments:
           type: array
           items:
-            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto'
           nullable: true
       additionalProperties: { }
       description: "The body of a student update. As EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto, contact association is\r\nmanaged exclusively through the `/students/{id}/contacts` sub-resource, not through this call."
@@ -9690,7 +9723,7 @@ components:
         enrollments:
           type: array
           items:
-            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto'
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto'
           nullable: true
       additionalProperties: { }
       description: "The body of a student upsert, keyed by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto.ExternalDataSourceStudentId when sent, else by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto.StudentLocalCode (the district's SIS code). Contact association is managed\r\nexclusively through the `/students/{id}/contacts` sub-resource, not through this call."
