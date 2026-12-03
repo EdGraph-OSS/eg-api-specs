@@ -202,7 +202,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     RegistrationApi.Registration.V2.ApprovalStatus:
       enum:
         - Unknown
