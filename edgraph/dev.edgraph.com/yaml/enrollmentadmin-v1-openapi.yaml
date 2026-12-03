@@ -3114,6 +3114,394 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/overridecodes/{id}/purge':
+    delete:
+      tags:
+        - Enrollment Admin / OverrideCodes
+      summary: Hard-deletes an override code. Only one that has been deleted first.
+      operationId: PurgeOverrideCode
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '204':
+          description: The override code was purged.
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: The override code has not been deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/overridecodes/{id}/recover':
+    post:
+      tags:
+        - Enrollment Admin / OverrideCodes
+      summary: Brings back a soft-deleted override code.
+      operationId: RecoverOverrideCode
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The override code was recovered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeMutationResultDto'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '409':
+          description: A live override code already has this code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/overridecodes/{id}':
+    delete:
+      tags:
+        - Enrollment Admin / OverrideCodes
+      summary: Soft-deletes an override code. A student write can no longer name it; students that carry it keep their copy.
+      operationId: DeleteOverrideCode
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '204':
+          description: The override code was removed.
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+    get:
+      tags:
+        - Enrollment Admin / OverrideCodes
+      summary: Gets an override code by its record id.
+      operationId: GetOverrideCodeById
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeResponseDto'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+    put:
+      tags:
+        - Enrollment Admin / OverrideCodes
+      summary: "Replaces an override code's code, label and description; an omitted or blank description clears it. Students\r\nkeep the copy of the row they were saved with."
+      operationId: UpdateOverrideCode
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateOverrideCodeRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateOverrideCodeRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateOverrideCodeRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateOverrideCodeRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The override code was updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeMutationResultDto'
+        '400':
+          description: Bad Request. The request was invalid and cannot be completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '409':
+          description: 'Another override code of the tenant already has this code, possibly deleted.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/overridecodes':
+    get:
+      tags:
+        - Enrollment Admin / OverrideCodes
+      summary: "Lists the tenant's override codes, sorted by code. Unpaged: a district has a handful. A student's enrollment\r\nnames them by `code` on a write and carries `{ id, code, label }` of each on a read."
+      operationId: GetOverrideCodes
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeResponseDto'
+    post:
+      tags:
+        - Enrollment Admin / OverrideCodes
+      summary: "Adds an override code to the tenant's catalog. Code and label are required; the code must not be used by\r\nanother row of the tenant, deleted ones included."
+      operationId: CreateOverrideCode
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateOverrideCodeRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateOverrideCodeRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateOverrideCodeRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateOverrideCodeRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '201':
+          description: The override code was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeMutationResultDto'
+        '400':
+          description: Bad Request. The request was invalid and cannot be completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '409':
+          description: 'The tenant already has an override code with this code, possibly deleted (recover or purge it first).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/programs/{id}/applications':
     get:
       tags:
@@ -8052,6 +8440,29 @@ components:
           nullable: true
       additionalProperties: false
       description: Creates a feeder-pattern polygon.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateOverrideCodeRequestDto:
+      required:
+        - code
+        - label
+      type: object
+      properties:
+        code:
+          maxLength: 50
+          minLength: 1
+          type: string
+          description: 'The code a student write sends, unique in the tenant (deleted rows included); up to 50 characters.'
+        label:
+          maxLength: 200
+          minLength: 1
+          type: string
+          description: What the code is called on screen; up to 200 characters.
+        description:
+          maxLength: 1000
+          type: string
+          description: Optional; up to 1000 characters.
+          nullable: true
+      additionalProperties: false
+      description: "Adds an override code to the tenant's catalog (AB#19931). A student write names it by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateOverrideCodeRequestDto.Code on an\r\nenrollment's `overrideCodes`."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto:
       required:
         - grades
@@ -8818,16 +9229,15 @@ components:
         programName:
           type: string
           nullable: true
-        eligibilityCode:
-          type: string
-          nullable: true
-        eligibilityDescription:
-          type: string
-          nullable: true
+        overrideCodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentOverrideCodeDto'
       additionalProperties: false
-      description: "The student's placement for one school year (AB#19893), as a student is read back: the most recent enrollment and\r\nthe projected one. The year is a row of the school year catalog (enrollment-svc-schoolyears):\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId is the row's id, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode its code (\"2027-2028\") and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel its label. A write sends EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto instead.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or\r\nUnverified. EdGraph never works it out."
+      description: "The student's placement for one school year (AB#19893), as a student is read back: the most recent enrollment and\r\nthe projected one. The year is a row of the school year catalog (enrollment-svc-schoolyears):\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId is the row's id, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode its code (\"2027-2028\") and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel its label. A write sends EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto instead.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or\r\nUnverified. EdGraph never works it out. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.OverrideCodes (AB#19931) are copies of rows of the tenant's\r\noverride code catalog (enrollment-svc-overridecodes), in the order they were sent; empty when the year has none."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto:
       required:
+        - overrideCodes
         - schoolYearCode
       type: object
       properties:
@@ -8863,14 +9273,29 @@ components:
         programName:
           type: string
           nullable: true
-        eligibilityCode:
+        overrideCodes:
+          type: array
+          items:
+            maxLength: 50
+            minLength: 1
+            type: string
+          nullable: true
+      additionalProperties: { }
+      description: "The student's placement for one school year as a write sends it (AB#19923). The year is named by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolYearCode alone (\"2027-2028\"); the Enrollment service looks it up in the school year catalog\r\n(enrollment-svc-schoolyears) and stores the row's id and label, and refuses a year the catalog does not hold. Entries\r\nare told apart by the code's first year, and a body holds at most one per year. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolZone is AISD's\r\nzone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or Unverified. EdGraph never works it out.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.OverrideCodes (AB#19931) names the year's override codes by code (`[\"CODE1\", \"CODE2\"]`); the\r\nservice looks each up in the tenant's override code catalog (enrollment-svc-overridecodes), stores the row's id,\r\ncode and label, and refuses a code the catalog does not hold. Omitted or empty, the year has none. The entry's\r\neligibilityCode and eligibilityDescription were retired for them, and an entry still sending either is refused."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentOverrideCodeDto:
+      type: object
+      properties:
+        id:
           type: string
           nullable: true
-        eligibilityDescription:
+        code:
+          type: string
+          nullable: true
+        label:
           type: string
           nullable: true
       additionalProperties: false
-      description: "The student's placement for one school year as a write sends it (AB#19923). The year is named by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolYearCode alone (\"2027-2028\"); the Enrollment service looks it up in the school year catalog\r\n(enrollment-svc-schoolyears) and stores the row's id and label, and refuses a year the catalog does not hold. Entries\r\nare told apart by the code's first year, and a body holds at most one per year. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolZone is AISD's\r\nzone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or Unverified. EdGraph never works it out."
+      description: "An override code on a student's enrollment (AB#19931): a copy of a row of the tenant's override code catalog,\r\ntaken when the student was saved. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentOverrideCodeDto.Id is the row's id; a write names the row by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentOverrideCodeDto.Code\r\nalone."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateApplicationRoundRequestDto:
       required:
         - grades
@@ -9019,6 +9444,29 @@ components:
           nullable: true
       additionalProperties: false
       description: Replaces a feeder-pattern polygon.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateOverrideCodeRequestDto:
+      required:
+        - code
+        - label
+      type: object
+      properties:
+        code:
+          maxLength: 50
+          minLength: 1
+          type: string
+          description: 'The code a student write sends, unique in the tenant (deleted rows included); up to 50 characters.'
+        label:
+          maxLength: 200
+          minLength: 1
+          type: string
+          description: What the code is called on screen; up to 200 characters.
+        description:
+          maxLength: 1000
+          type: string
+          description: Optional; up to 1000 characters. Blank clears it.
+          nullable: true
+      additionalProperties: false
+      description: "Replaces an override code's code, label and description (AB#19931). An omitted or blank description clears it.\r\nStudents keep the copy they were saved with: changing a row never rewrites them."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto:
       required:
         - grades
@@ -10797,6 +11245,57 @@ components:
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GeoPositionDto'
       additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeMutationResultDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        tenantId:
+          type: string
+          format: uuid
+          nullable: true
+      additionalProperties: false
+      description: 'What an override code create, update or recover reports back - the identity, not the row.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        tenantId:
+          type: string
+          format: uuid
+          nullable: true
+        code:
+          type: string
+          nullable: true
+        label:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        createdDateTime:
+          type: string
+          format: date-time
+          nullable: true
+        lastModifiedBy:
+          type: string
+          nullable: true
+        lastModifiedDateTime:
+          type: string
+          format: date-time
+          nullable: true
+        isDeleted:
+          type: boolean
+      additionalProperties: false
+      description: "A row of the tenant's override code catalog (AB#19931). A student's enrollment embeds a copy of it\r\n(!:StudentOverrideCodeDto: `{ id, code, label }`), where `id` is this row's EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeResponseDto.Id;\r\na student write names it by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeResponseDto.Code alone."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.PersonaResponseDto:
       type: object
       properties:
