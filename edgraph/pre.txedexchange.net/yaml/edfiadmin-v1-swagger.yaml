@@ -12031,7 +12031,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     System.Net.HttpStatusCode:
       enum:
         - Continue

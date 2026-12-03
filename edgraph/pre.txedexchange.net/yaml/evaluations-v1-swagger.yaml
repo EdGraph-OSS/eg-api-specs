@@ -1424,7 +1424,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
   securitySchemes:
     oauth2:
       type: oauth2

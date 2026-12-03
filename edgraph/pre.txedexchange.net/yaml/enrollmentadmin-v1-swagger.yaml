@@ -8199,7 +8199,6 @@ components:
         isEmergency:
           type: boolean
           nullable: true
-      additionalProperties: { }
       description: "The body of `POST .../contacts/{id}/students`: every field of EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto\r\n- the student is upserted by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.AddContactStudentRequestDto.StudentLocalCode exactly as `POST .../students` does -\r\nplus the link's relationship attributes. The attributes are optional: a new link defaults them\r\n(priority to the next position, the rest to empty/false) and an existing link keeps the ones left out."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.AddOrCreateStudentContactRequestDto:
       required:
@@ -9280,7 +9279,6 @@ components:
             minLength: 1
             type: string
           nullable: true
-      additionalProperties: { }
       description: "The student's placement for one school year as a write sends it (AB#19923). The year is named by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolYearCode alone (\"2027-2028\"); the Enrollment service looks it up in the school year catalog\r\n(enrollment-svc-schoolyears) and stores the row's id and label, and refuses a year the catalog does not hold. Entries\r\nare told apart by the code's first year, and a body holds at most one per year. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.SchoolZone is AISD's\r\nzone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or Unverified. EdGraph never works it out.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto.OverrideCodes (AB#19931) names the year's override codes by code (`[\"CODE1\", \"CODE2\"]`); the\r\nservice looks each up in the tenant's override code catalog (enrollment-svc-overridecodes), stores the row's id,\r\ncode and label, and refuses a code the catalog does not hold. Omitted or empty, the year has none. The entry's\r\neligibilityCode and eligibilityDescription were retired for them, and an entry still sending either is refused."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentOverrideCodeDto:
       type: object
@@ -9927,7 +9925,6 @@ components:
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto'
           nullable: true
-      additionalProperties: { }
       description: "The body of a student update. As EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto, contact association is\r\nmanaged exclusively through the `/students/{id}/contacts` sub-resource, not through this call."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertSchoolRequestDto:
       required:
@@ -10173,7 +10170,6 @@ components:
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto'
           nullable: true
-      additionalProperties: { }
       description: "The body of a student upsert, keyed by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto.ExternalDataSourceStudentId when sent, else by\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpsertStudentRequestDto.StudentLocalCode (the district's SIS code). Contact association is managed\r\nexclusively through the `/students/{id}/contacts` sub-resource, not through this call."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.WindowDependencyRequestDto:
       type: object
@@ -13411,7 +13407,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     Microsoft.AspNetCore.Mvc.ValidationProblemDetails:
       type: object
       properties:
@@ -13437,7 +13432,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
   securitySchemes:
     oauth2:
       type: oauth2

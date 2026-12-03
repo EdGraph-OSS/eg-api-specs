@@ -8297,7 +8297,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     ValidationsApi.Containers.V1.AddDataStewardBulkRequest:
       type: object
       properties:

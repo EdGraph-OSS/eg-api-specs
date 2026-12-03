@@ -874,7 +874,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     Microsoft.AspNetCore.Mvc.ValidationProblemDetails:
       type: object
       properties:
@@ -900,7 +899,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     TenantApi.Integrations.V1.CreateIntegrationProductRequest:
       type: object
       properties:

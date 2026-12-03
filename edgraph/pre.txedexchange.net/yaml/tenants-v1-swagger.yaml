@@ -11931,7 +11931,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     Microsoft.AspNetCore.Mvc.ValidationProblemDetails:
       type: object
       properties:
@@ -11957,7 +11956,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     System.Net.HttpStatusCode:
       enum:
         - Continue
