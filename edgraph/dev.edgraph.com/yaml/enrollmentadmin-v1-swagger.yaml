@@ -13221,8 +13221,9 @@ components:
         - NotReviewed
         - Eligible
         - NotEligible
+        - Removed
       type: string
-      description: "Staff's verdict on whether the student meets one program's criteria (AB#19812). Every entry starts\r\nNOT_REVIEWED. UNSPECIFIED is proto3's zero value: the server never sends it and refuses it on a request."
+      description: "Staff's verdict on whether the student meets one program's criteria (AB#19812). Every entry starts\r\nNOT_REVIEWED. UNSPECIFIED is proto3's zero value: the server never sends it and refuses it on a request.\r\nREMOVED (AB#19969) is what a removed entry (isDeleted) reports in place of its verdict. It is never stored: the\r\nverdict stays as it was and shows again when the entry is recovered. Staff cannot send it; it is refused on\r\nUpdateRegistrationApplicationEligibility (remove the entry instead)."
     EnrollmentApi.EnrollmentRegistrations.V1.ApplicationOfferStatus:
       enum:
         - Unspecified
