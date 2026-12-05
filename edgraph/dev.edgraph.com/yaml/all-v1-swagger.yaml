@@ -10167,6 +10167,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.MapTokenDto'
+  '/tenants/{tenantId}/enrollmentadmin/gradelevels':
+    get:
+      tags:
+        - Enrollment Admin / GradeLevels
+      summary: "Lists every grade level in catalog order (EE, PK, PK1-PK4, KG, 01-12), each with its code and its English and\r\nSpanish labels. The catalog is the same for every tenant."
+      operationId: GetEnrollmentGradeLevels
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GradeLevelResponseDto'
   '/tenants/{tenantId}/enrollmentadmin/overridecodes/{id}/purge':
     delete:
       tags:
@@ -54096,8 +54136,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentOverrideCodeDto'
+        schoolYearStatus:
+          type: string
+          nullable: true
       additionalProperties: false
-      description: "The student's placement for one school year (AB#19893), as a student is read back: the most recent enrollment and\r\nthe projected one. The year is a row of the school year catalog (enrollment-svc-schoolyears):\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId is the row's id, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode its code (\"2027-2028\") and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel its label. A write sends EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto instead.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or\r\nUnverified. EdGraph never works it out. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.OverrideCodes (AB#19931) are copies of rows of the tenant's\r\noverride code catalog (enrollment-svc-overridecodes), in the order they were sent; empty when the year has none."
+      description: "The student's placement for one school year (AB#19893), as a student is read back: the most recent enrollment and\r\nthe projected one. The year is a row of the school year catalog (enrollment-svc-schoolyears):\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId is the row's id, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode its code (\"2027-2028\") and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel its label. A write sends EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto instead.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or\r\nUnverified. EdGraph never works it out. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.OverrideCodes (AB#19931) are copies of rows of the tenant's\r\noverride code catalog (enrollment-svc-overridecodes), in the order they were sent; empty when the year has none.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearStatus is where the year stands in the tenant's school-year catalog today, as the Enrollment\r\nservice works it out: Past, Current or Future; null when the catalog does not know the year. Read-only."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto:
       required:
         - overrideCodes
@@ -56851,6 +56894,24 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GradeLevelLabelsDto:
+      type: object
+      properties:
+        en:
+          type: string
+        es:
+          type: string
+      additionalProperties: false
+      description: 'A grade level''s labels, by language: `{ en: "8th Grade", es: "8.º grado" }`.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GradeLevelResponseDto:
+      type: object
+      properties:
+        code:
+          type: string
+        labels:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GradeLevelLabelsDto'
+      additionalProperties: false
+      description: "One row of the grade-level catalog (#976): the code a grade level is stored as (`\"08\"`) and its labels. The\r\ncatalog is the same for every tenant."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GradeOverrideDto:
       type: object
       properties:
