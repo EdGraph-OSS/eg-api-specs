@@ -10102,6 +10102,18 @@ paths:
           description: What the user typed. Blank returns an empty list without a search.
           schema:
             type: string
+        - name: lat
+          in: query
+          description: 'Optional. With lon, the point the search starts near (the district''s address). Without both there is no bias.'
+          schema:
+            type: number
+            format: double
+        - name: lon
+          in: query
+          description: Optional. See lat.
+          schema:
+            type: number
+            format: double
       responses:
         '401':
           description: Unauthorized
@@ -14498,6 +14510,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '412':
+          description: The district's address is missing or invalid in Global configuration; nothing was published.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/students/{id}/contacts/{contactId}':
     delete:
       tags:
