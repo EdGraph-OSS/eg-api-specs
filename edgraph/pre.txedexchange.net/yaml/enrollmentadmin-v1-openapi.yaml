@@ -2985,6 +2985,109 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/feederpatterns/explain':
+    post:
+      tags:
+        - Enrollment Admin / FeederPatterns
+      summary: 'Explains which school a point is zoned to for a grade, and why.'
+      operationId: ExplainZonedSchool
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ExplainZonedSchoolRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ExplainZonedSchoolRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ExplainZonedSchoolRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ExplainZonedSchoolRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: 'The explanation. A read: nothing is saved.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ZonedSchoolExplanationDto'
+        '400':
+          description: Bad Request. The request was invalid and cannot be completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/feederpatterns/years/{schoolYear}':
+    get:
+      tags:
+        - Enrollment Admin / FeederPatterns
+      summary: 'The boundary set picked for a school year, its feeder patterns, and the gaps between the set and the tenant''s schools.'
+      operationId: GetFeederPatternYearOverview
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: schoolYear
+          in: path
+          description: 'The school year ("2027-2028"), or "-" for none.'
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.FeederPatternYearOverviewDto'
   '/tenants/{tenantId}/enrollmentadmin/feederpatterns':
     get:
       tags:
@@ -3114,6 +3217,101 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/maps/address-suggestions':
+    get:
+      tags:
+        - Enrollment Admin / FeederPatterns
+      summary: Suggests addresses (with their coordinates) for what the user has typed.
+      operationId: GetAddressSuggestions
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: query
+          in: query
+          description: What the user typed. Blank returns an empty list without a search.
+          schema:
+            type: string
+        - name: lat
+          in: query
+          description: 'Optional. With lon, the point the search starts near (the district''s address). Without both there is no bias.'
+          schema:
+            type: number
+            format: double
+        - name: lon
+          in: query
+          description: Optional. See lat.
+          schema:
+            type: number
+            format: double
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: 'The suggestions, in the search''s order.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.AddressSuggestionDto'
+  '/tenants/{tenantId}/enrollmentadmin/maps/token':
+    post:
+      tags:
+        - Enrollment Admin / FeederPatterns
+      summary: Gets a short-lived Azure Maps access token for the map.
+      operationId: GetMapAccessToken
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The token and when it expires.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.MapTokenDto'
   '/tenants/{tenantId}/enrollmentadmin/overridecodes/{id}/purge':
     delete:
       tags:
@@ -7445,6 +7643,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '412':
+          description: The district's address is missing or invalid in Global configuration; nothing was published.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/students/{id}/contacts/{contactId}':
     delete:
       tags:
@@ -9232,8 +9436,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentOverrideCodeDto'
+        schoolYearStatus:
+          type: string
+          nullable: true
       additionalProperties: false
-      description: "The student's placement for one school year (AB#19893), as a student is read back: the most recent enrollment and\r\nthe projected one. The year is a row of the school year catalog (enrollment-svc-schoolyears):\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId is the row's id, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode its code (\"2027-2028\") and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel its label. A write sends EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto instead.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or\r\nUnverified. EdGraph never works it out. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.OverrideCodes (AB#19931) are copies of rows of the tenant's\r\noverride code catalog (enrollment-svc-overridecodes), in the order they were sent; empty when the year has none."
+      description: "The student's placement for one school year (AB#19893), as a student is read back: the most recent enrollment and\r\nthe projected one. The year is a row of the school year catalog (enrollment-svc-schoolyears):\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearId is the row's id, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearCode its code (\"2027-2028\") and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearLabel its label. A write sends EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto instead.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolZone is AISD's zone, by name: InDistrictZoned, InDistrictOutOfZone, OutOfDistrict or\r\nUnverified. EdGraph never works it out. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.OverrideCodes (AB#19931) are copies of rows of the tenant's\r\noverride code catalog (enrollment-svc-overridecodes), in the order they were sent; empty when the year has none.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentDto.SchoolYearStatus is where the year stands in the tenant's school-year catalog today, as the Enrollment\r\nservice works it out: Past, Current or Future; null when the catalog does not know the year. Read-only."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentEnrollmentInputDto:
       required:
         - overrideCodes
@@ -10197,6 +10404,18 @@ components:
         tenantId:
           type: string
       additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.AddressSuggestionDto:
+      type: object
+      properties:
+        label:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+      additionalProperties: false
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRequirementsDto:
       type: object
       properties:
@@ -10405,6 +10624,17 @@ components:
           nullable: true
       additionalProperties: false
       description: What a window add/update/remove reports back.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.BoundarySetDto:
+      type: object
+      properties:
+        schoolYears:
+          type: array
+          items:
+            type: string
+        isFallback:
+          type: boolean
+      additionalProperties: false
+      description: "The boundary set the lookup searched: the school years its polygons are stored under. A null entry is the untagged\r\nset (boundaries with no school year). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.BoundarySetDto.IsFallback means something only when the set has school years."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.CapacityListItemDto:
       type: object
       properties:
@@ -11003,6 +11233,21 @@ components:
           nullable: true
       additionalProperties: false
       description: "A window the round owns. Instants are UTC; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.EnrollmentWindowDto.TimeZone is the IANA zone they are\r\nshown in. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.EnrollmentWindowDto.OpenDateTime is absent when EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.EnrollmentWindowDto.DependsOn sets the open moment.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.EnrollmentWindowDto.UnavailableReason is present only while the dependency keeps the window closed."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ExplainZonedSchoolRequestDto:
+      type: object
+      properties:
+        schoolYear:
+          type: string
+          nullable: true
+        grade:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+      additionalProperties: false
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.FeederPatternDto:
       type: object
       properties:
@@ -11116,6 +11361,40 @@ components:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GradeOverrideDto'
           nullable: true
       additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.FeederPatternYearOverviewDto:
+      type: object
+      properties:
+        requestedSchoolYear:
+          type: string
+          nullable: true
+        boundarySet:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.BoundarySetDto'
+        feederPatterns:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.FeederPatternDto'
+        schoolsWithoutBoundary:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GapSchoolDto'
+        unknownOrDisabledSchoolCodes:
+          type: array
+          items:
+            type: string
+        hasAnyBoundaries:
+          type: boolean
+      additionalProperties: false
+      description: "The boundaries of one school year and the gaps between them and the tenant's schools. A null\r\n`BoundarySet` with `HasAnyBoundaries` true means the tenant has boundaries that cannot be used for the year."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GapSchoolDto:
+      type: object
+      properties:
+        schoolStateShortCode:
+          type: string
+        schoolName:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: A tenant school that has no boundary in the set.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GeoPositionDto:
       type: object
       properties:
@@ -11240,6 +11519,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GeoPositionDto'
+      additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.MapTokenDto:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresAt:
+          type: string
+          nullable: true
+      additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.MatchedFeederPatternDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        feederPattern:
+          type: string
+          nullable: true
+        fid:
+          type: integer
+          format: int32
       additionalProperties: false
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.OverrideCodeMutationResultDto:
       type: object
@@ -12836,6 +13138,49 @@ components:
           nullable: true
       additionalProperties: false
       description: '"Available only while window EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WindowDependencyDto.WindowId of round EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WindowDependencyDto.RoundId is EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WindowDependencyDto.WhenState" (Open or Closed).'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ZonedSchoolDto:
+      type: object
+      properties:
+        schoolStateShortCode:
+          type: string
+        schoolName:
+          type: string
+          nullable: true
+        isEnabled:
+          type: boolean
+      additionalProperties: false
+      description: A school as the zoning lookup names it.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ZonedSchoolExplanationDto:
+      type: object
+      properties:
+        requestedSchoolYear:
+          type: string
+          nullable: true
+        boundarySet:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.BoundarySetDto'
+        grade:
+          type: string
+          nullable: true
+        stage:
+          type: string
+          nullable: true
+        outcome:
+          type: string
+        schoolZone:
+          type: string
+        matchingFeederPatterns:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.MatchedFeederPatternDto'
+        gradeOverrideApplied:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.GradeOverrideDto'
+        schoolCode:
+          type: string
+          nullable: true
+        school:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ZonedSchoolDto'
+      additionalProperties: false
+      description: Why a point is zoned to the school it is (or is not). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ZonedSchoolExplanationDto.Outcome and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ZonedSchoolExplanationDto.SchoolZone are enum names.
     EdGraph.HttpAggregators.Tenant.Api.Infrastructure.ExceptionResponse:
       type: object
       properties:
@@ -12897,8 +13242,9 @@ components:
         - NotReviewed
         - Eligible
         - NotEligible
+        - Removed
       type: string
-      description: "Staff's verdict on whether the student meets one program's criteria (AB#19812). Every entry starts\r\nNOT_REVIEWED. UNSPECIFIED is proto3's zero value: the server never sends it and refuses it on a request."
+      description: "Staff's verdict on whether the student meets one program's criteria (AB#19812). Every entry starts\r\nNOT_REVIEWED. UNSPECIFIED is proto3's zero value: the server never sends it and refuses it on a request.\r\nREMOVED (AB#19969) is what a removed entry (isDeleted) reports in place of its verdict. It is never stored: the\r\nverdict stays as it was and shows again when the entry is recovered. Staff cannot send it; it is refused on\r\nUpdateRegistrationApplicationEligibility (remove the entry instead)."
     EnrollmentApi.EnrollmentRegistrations.V1.ApplicationOfferStatus:
       enum:
         - Unspecified
