@@ -53344,7 +53344,7 @@ components:
         email:
           maxLength: 320
           type: string
-          description: "The SIS-sourced email. Correcting it later is an override and goes through the\r\n`overrides/emails` route instead - see EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateContactRequestDto."
+          description: "The SIS-sourced email. Optional; when sent it must match\r\n`^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$` (Freshdesk #982). Correcting it later is an override and goes through the\r\n`overrides/emails` route instead - see EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateContactRequestDto."
           nullable: true
         phone:
           maxLength: 50
@@ -54101,7 +54101,7 @@ components:
           format: double
           nullable: true
       additionalProperties: false
-      description: "Where the student lives (AB#19893), as the district's SIS sends it. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto.StudentAddressIsVerified and the\r\ncoordinates are stored as sent: EdGraph does not verify the address itself."
+      description: "Where the student lives (AB#19893), as the district's SIS sends it. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto.StudentAddressIsVerified and the\r\ncoordinates are stored as sent: EdGraph does not verify the address itself.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentAddressDto.StudentZipCode is optional; when sent it must be exactly five digits, such as `78701`\r\n(Freshdesk #980). ZIP+4 (`78711-2108`) is refused."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StudentContactLinkAttributesDto:
       type: object
       properties:
@@ -56251,7 +56251,7 @@ components:
           maxLength: 320
           minLength: 1
           type: string
-          description: The corrected detail. The DELETE route removes an override instead; this is never blank.
+          description: "The corrected detail. The DELETE route removes an override instead; this is never blank. An email must\r\nmatch `^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$` (Freshdesk #982)."
         studentLocalCode:
           maxLength: 100
           type: string
