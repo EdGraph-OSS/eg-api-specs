@@ -10084,11 +10084,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/maps/address-point':
+    get:
+      tags:
+        - Enrollment Admin / FeederPatterns
+      summary: Resolves a picked address suggestion to its point.
+      operationId: GetAddressPoint
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: query
+          in: query
+          description: The suggestion's label (a full address).
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The first match that has a point.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.AddressSuggestionDto'
+        '400':
+          description: Bad Request. The query is blank.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: No match has a point.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/maps/address-suggestions':
     get:
       tags:
         - Enrollment Admin / FeederPatterns
-      summary: Suggests addresses (with their coordinates) for what the user has typed.
+      summary: 'Suggests addresses for what the user has typed. A suggestion carries no point: resolve the picked one with M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetAddressPoint(System.String,System.String,System.Threading.CancellationToken).'
       operationId: GetAddressSuggestions
       parameters:
         - name: tenantId
@@ -10104,7 +10159,7 @@ paths:
             type: string
         - name: lat
           in: query
-          description: 'Optional. With lon, the point the search starts near (the district''s address). Without both there is no bias.'
+          description: 'Optional. With lon, the point the suggestions are ranked near (the district''s address). Without both there is no bias.'
           schema:
             type: number
             format: double
@@ -10134,7 +10189,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '200':
-          description: 'The suggestions, in the search''s order.'
+          description: 'The suggestions, in the search''s order, each with a null latitude and longitude.'
           content:
             application/json:
               schema:
@@ -55852,10 +55907,13 @@ components:
         latitude:
           type: number
           format: double
+          nullable: true
         longitude:
           type: number
           format: double
+          nullable: true
       additionalProperties: false
+      description: "An address and, once resolved, its point. A suggestion from address-suggestions carries no point (both null);\r\n            address-point returns one with its point."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRequirementsDto:
       type: object
       properties:
