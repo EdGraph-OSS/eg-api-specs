@@ -5199,7 +5199,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: 'Puts a deleted Application back into consideration on a Registration (AB#19823), with its preference rank.'
-      description: "Clears `isDeleted`, `deletedBy`, `deletedDateTime` and `deleteNote`. Repeating the call\r\nchanges nothing. Refused while the Registration is Rejected or Exited, and while another live application names\r\nthe same program. Returns the whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
+      description: "Clears `isDeleted`, `deletedBy`, `deletedDateTime` and `deleteNote`. Repeating the call\r\nchanges nothing. Refused while the Registration is Rejected or Exited, and while another live application names\r\nthe same program. Only the personas that may remove an application may recover one (AB#20024). Returns the whole\r\nregistration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
       operationId: RecoverEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -5396,7 +5396,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: "Removes one Application from a Registration (AB#19823, AB#19879): a soft delete that keeps the entry and its\r\npreference rank, so it can be recovered. The body is required: `{ \"note\": \"...\" }` records why."
-      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Rejected or Exited, and once\r\na lottery has run for the application: only an offer status of Pending can be removed (AB#19879). A removed\r\napplication takes no other staff change until it is recovered. Only the personas with Full access to\r\nRegistrations (Campus Admin, Campus Admin Plus, District Admin, System Admin, Super Admin) may call it. Returns\r\nthe whole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
+      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Rejected or Exited, and once\r\na lottery has run for the application: only an offer status of Pending can be removed (AB#19879). A removed\r\napplication takes no other staff change until it is recovered. Only District Admin, System Admin and Super Admin,\r\nand the EnrollmentAdmin.Admin role, may call it: Campus Admin and Campus Admin Plus have Full access to\r\nRegistrations and are still refused (AB#20024). Returns the whole registration, as\r\nM:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
       operationId: DeleteEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -13574,6 +13574,8 @@ components:
         canVerifyMilitaryPeaceOfficers:
           type: boolean
         canOverridePriority:
+          type: boolean
+        canRemoveApplications:
           type: boolean
       additionalProperties: false
       description: 'What the current user may use in the enrollment admin app, calculated from their access token.'
