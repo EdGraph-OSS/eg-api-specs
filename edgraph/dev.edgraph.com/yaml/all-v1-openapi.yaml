@@ -7952,6 +7952,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applications/export':
+    get:
+      tags:
+        - Enrollment Admin / Applications
+      summary: "Downloads the Applications list as a CSV file (AB#19979): every application the filters match, not one page,\r\nwith the columns Student Name, Student ID (\"Not yet assigned\" until the student has one), Grade, Pathway,\r\nPriority Structure, Program Name, Program Code, Application ID, School, Round, Year, Priority, Priority Override,\r\nProgram Rank (Ranking programs only) and Status (the one value the list shows)."
+      description: "Takes the list's filters, with the same meaning, and no paging. A campus persona exports only the applications\r\nto its schools' programs. Each export is logged with the caller, the filters and the number of rows."
+      operationId: ExportEnrollmentApplications
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: schoolLocalCode
+          in: query
+          schema:
+            type: string
+        - name: programId
+          in: query
+          schema:
+            type: string
+        - name: priorityStructure
+          in: query
+          schema:
+            type: string
+        - name: eligibilityStatus
+          in: query
+          schema:
+            type: string
+        - name: offerStatus
+          in: query
+          schema:
+            type: string
+        - name: decisionStatus
+          in: query
+          schema:
+            type: string
+        - name: pathwayCode
+          in: query
+          schema:
+            type: string
+        - name: applicationRoundId
+          in: query
+          schema:
+            type: string
+        - name: includeRemoved
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: 'The CSV file, UTF-8 with a byte-order mark.'
+        '400':
+          description: Bad Request. A filter value was not recognised.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applications':
     get:
       tags:
