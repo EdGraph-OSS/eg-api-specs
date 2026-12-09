@@ -54009,9 +54009,9 @@ components:
       properties:
         priorityOverride:
           maximum: 9999
-          minimum: 1
+          minimum: 0
           type: integer
-          description: 'The number the lottery uses in place of the calculated priority, a whole number from 1 to 9999.'
+          description: "The number the lottery uses in place of the calculated priority, a whole number from 0 to 9999. 0 is guaranteed\r\nenrollment, set only here (AB#20038); it is a value, never \"no override\"."
           format: int32
       additionalProperties: false
       description: 'The body of an Application priority override (AB#19617, AB#19632, AB#19694). The override is removed with DELETE, not with a null.'
