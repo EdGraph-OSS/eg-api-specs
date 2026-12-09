@@ -4268,7 +4268,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: The priority structure cannot change while an application on an approved registration names the program (code program_priority_structure_locked).
+          description: The priority structure cannot change once an application for the program has an accepted offer (code program_priority_structure_locked).
           content:
             application/json:
               schema:
@@ -4579,7 +4579,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: "Accepts the offer on one Application on a Registration - sets its decision status to Accepted (AB#19814),\r\nindependently of its siblings. The body is optional: `{ \"note\": \"...\" }` records a note with the decision."
-      description: "Only while the application's offer status is Offered. The Registration's own status is not changed. An\r\n`EnrollmentRegistrationApplicationAcceptedEvent` is published. Repeating the call on an application\r\nthat is already Accepted succeeds and changes nothing. Refused while the Registration is Rejected or\r\nExited. Returns the identity only."
+      description: "Only while the application's offer status is Offered. The Registration's own status is not changed. An\r\n`EnrollmentRegistrationApplicationAcceptedEvent` is published. Repeating the call on an application\r\nthat is already Accepted succeeds and changes nothing. Refused while the Registration is\r\nExited. Returns the identity only."
       operationId: AcceptEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -4653,7 +4653,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'The application was not offered, or the registration is Rejected or Exited.'
+          description: 'The application was not offered, or the registration is Exited.'
           content:
             application/json:
               schema:
@@ -4737,7 +4737,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'Accepted or Declined on an application that was not offered, or the registration is Rejected or Exited.'
+          description: 'Accepted or Declined on an application that was not offered, or the registration is Exited.'
           content:
             application/json:
               schema:
@@ -4747,7 +4747,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: "Declines the offer on one Application on a Registration - sets its decision status to Declined (AB#19814),\r\nindependently of its siblings. The body is optional: `{ \"note\": \"...\" }` records a note with the decision."
-      description: "Only while the application's offer status is Offered. The Registration's own status is not changed. An\r\n`EnrollmentRegistrationApplicationDeclinedEvent` is published. Repeating the call on an application\r\nthat is already Declined succeeds and changes nothing. Refused while the Registration is Rejected or\r\nExited. Returns the identity only."
+      description: "Only while the application's offer status is Offered. The Registration's own status is not changed. An\r\n`EnrollmentRegistrationApplicationDeclinedEvent` is published. Repeating the call on an application\r\nthat is already Declined succeeds and changes nothing. Refused while the Registration is\r\nExited. Returns the identity only."
       operationId: DeclineEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -4821,7 +4821,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'The application was not offered, or the registration is Rejected or Exited.'
+          description: 'The application was not offered, or the registration is Exited.'
           content:
             application/json:
               schema:
@@ -5199,7 +5199,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: 'Puts a deleted Application back into consideration on a Registration (AB#19823), with its preference rank.'
-      description: "Clears `isDeleted`, `deletedBy`, `deletedDateTime` and `deleteNote`. Repeating the call\r\nchanges nothing. Refused while the Registration is Rejected or Exited, and while another live application names\r\nthe same program. Only the personas that may remove an application may recover one (AB#20024). Returns the whole\r\nregistration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
+      description: "Clears `isDeleted`, `deletedBy`, `deletedDateTime` and `deleteNote`. Repeating the call\r\nchanges nothing. Refused while the Registration is Exited, and while another live application names\r\nthe same program. Only the personas that may remove an application may recover one (AB#20024). Returns the whole\r\nregistration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
       operationId: RecoverEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -5252,7 +5252,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'The registration is Rejected or Exited, or another live application names the same program.'
+          description: 'The registration is Exited, or another live application names the same program.'
           content:
             application/json:
               schema:
@@ -5396,7 +5396,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: "Removes one Application from a Registration (AB#19823, AB#19879): a soft delete that keeps the entry and its\r\npreference rank, so it can be recovered. The body is required: `{ \"note\": \"...\" }` records why."
-      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Rejected or Exited, and once\r\na lottery has run for the application: only an offer status of Pending can be removed (AB#19879). A removed\r\napplication takes no other staff change until it is recovered. Only District Admin, System Admin and Super Admin,\r\nand the EnrollmentAdmin.Admin role, may call it: Campus Admin and Campus Admin Plus have Full access to\r\nRegistrations and are still refused (AB#20024). Returns the whole registration, as\r\nM:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
+      description: "The Registration's own status is not changed. Every reader skips a deleted application: the lottery, capacity, the\r\nlists and the check against a second application to the same program; a family no longer sees it. Who deleted it,\r\nwhen and the note are recorded as `isDeleted`, `deletedBy`, `deletedDateTime` and\r\n`deleteNote`. Repeating the call changes nothing. Refused while the Registration is Exited, and once\r\na lottery has run for the application: only an offer status of Pending can be removed (AB#19879). A removed\r\napplication takes no other staff change until it is recovered. Only District Admin, System Admin and Super Admin,\r\nand the EnrollmentAdmin.Admin role, may call it: Campus Admin and Campus Admin Plus have Full access to\r\nRegistrations and are still refused (AB#20024). Returns the whole registration, as\r\nM:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does."
       operationId: DeleteEnrollmentRegistrationApplication
       parameters:
         - name: tenantId
@@ -5470,7 +5470,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'The registration is Rejected or Exited, or the application''s offer status is not Pending.'
+          description: 'The registration is Exited, or the application''s offer status is not Pending.'
           content:
             application/json:
               schema:
@@ -5595,75 +5595,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-  '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/approve':
-    put:
-      tags:
-        - Enrollment Admin / Registrations
-      summary: Approves a Registration - sets its status to Approved. Takes no body.
-      description: "Only the status changes and an `EnrollmentRegistrationApprovedEvent` is published; the student\r\nand contacts are provisioned beforehand, while the registration is Submitted, by\r\n`POST .../registrations/{id}/consolidate`. A Rejected\r\nregistration cannot be approved. Terminal: a later Update/UpdateScreen/StartOver progress recompute\r\ndoes not revert it. Returns the identity only. A request with a body is refused with a 400, so a\r\ncaller still sending the former student/contacts/applications payload is not approved without them."
-      operationId: ApproveEnrollmentRegistration
-      parameters:
-        - name: tenantId
-          in: path
-          description: ''
-          required: true
-          schema:
-            type: string
-        - name: id
-          in: path
-          description: ''
-          required: true
-          schema:
-            type: string
-      responses:
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-        '403':
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-        '500':
-          description: Server Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-        '200':
-          description: The registration was approved.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationMutationResultDto'
-        '400':
-          description: The request has a body.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
-        '404':
-          description: The resource could not be found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-        '412':
-          description: The registration is Rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/consolidate':
     post:
       tags:
         - Enrollment Admin / Registrations
       summary: "Consolidates a Submitted Registration - provisions its Student, links its Contacts and sets its\r\nApplications' statuses."
-      description: "The registration must be Submitted (412 otherwise); its status is not changed - approve it afterwards.\r\nAn `EnrollmentRegistrationConsolidatedEvent` is published.\r\nThe body's `tenantId` and `id` must match the route. The body carries no student or contact\r\nrecord ids: they are generated when the records are created, and written onto the registration.\r\n`student` is required. The student record is matched by `externalDataSourceStudentId`, else\r\n`studentLocalCode`, and updated; when none matches it is created from these fields plus the\r\nregistration's screens (birth date, grade, address), which needs `studentLocalCode`.\r\nEach entry of the `contacts` array needs a `contactEmail`, `contactPhone` or\r\n`externalDataSourceContactId`. The contact record is matched by `externalDataSourceContactId`,\r\nelse by email or phone, and created (Unverified, named from the registration's contact screens) when\r\nnone matches; it is linked to the student, and its id is set on the Registration's matching contact\r\nentry (matched by that id, else the external id, else email or phone), or a new entry is appended.\r\nThe `applications` array sets the status of the Registration's Applications.\r\nThe registration's `programSchool` becomes the school of the top-ranked Accepted application, with the\r\nprogram's code and name and a zone worked out against the registration's `school`, which is kept as it is\r\n(AB#19864); with no Accepted application the program school is left as it was. The student's `next*`\r\nfields are never written. `languageCode`, while still `Unknown`, is set from the primary-language\r\nscreen answer.\r\nReturns the registration's identity and the `studentId` it provisioned or linked; re-read\r\nthe registration for its state."
+      description: "The registration must be Submitted (412 otherwise); its status is not changed.\r\nAn `EnrollmentRegistrationConsolidatedEvent` is published.\r\nThe body's `tenantId` and `id` must match the route. The body carries no student or contact\r\nrecord ids: they are generated when the records are created, and written onto the registration.\r\n`student` is required. The student record is matched by `externalDataSourceStudentId`, else\r\n`studentLocalCode`, and updated; when none matches it is created from these fields plus the\r\nregistration's screens (birth date, grade, address), which needs `studentLocalCode`.\r\nEach entry of the `contacts` array needs a `contactEmail`, `contactPhone` or\r\n`externalDataSourceContactId`. The contact record is matched by `externalDataSourceContactId`,\r\nelse by email or phone, and created (Unverified, named from the registration's contact screens) when\r\nnone matches; it is linked to the student, and its id is set on the Registration's matching contact\r\nentry (matched by that id, else the external id, else email or phone), or a new entry is appended.\r\nThe `applications` array sets the status of the Registration's Applications.\r\nThe registration's `programSchool` becomes the school of the top-ranked Accepted application, with the\r\nprogram's code and name and a zone worked out against the registration's `school`, which is kept as it is\r\n(AB#19864); with no Accepted application the program school is left as it was. The student's `next*`\r\nfields are never written. `languageCode`, while still `Unknown`, is set from the primary-language\r\nscreen answer.\r\nReturns the registration's identity and the `studentId` it provisioned or linked; re-read\r\nthe registration for its state."
       operationId: ConsolidateEnrollmentRegistration
       parameters:
         - name: tenantId
@@ -6201,62 +6138,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-  '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/reject':
-    put:
-      tags:
-        - Enrollment Admin / Registrations
-      summary: "Explicitly rejects a Registration - sets its status to Rejected. Its Applications keep every status they had\r\n(AB#19823); the lottery leaves a Rejected registration out. Takes no body. Terminal, like approve: a later Update/UpdateScreen/StartOver\r\nprogress recompute does not revert it. Returns the identity only."
-      operationId: RejectEnrollmentRegistration
-      parameters:
-        - name: tenantId
-          in: path
-          description: ''
-          required: true
-          schema:
-            type: string
-        - name: id
-          in: path
-          description: ''
-          required: true
-          schema:
-            type: string
-      responses:
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-        '403':
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-        '500':
-          description: Server Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
-        '200':
-          description: The registration was rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationMutationResultDto'
-        '400':
-          description: Bad Request. The request was invalid and cannot be completed.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
-        '404':
-          description: The resource could not be found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/registrations/{id}/reopen':
     post:
       tags:
@@ -6309,7 +6190,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'The registration is Approved, Rejected or Exited.'
+          description: The registration is Exited.
           content:
             application/json:
               schema:
@@ -6460,7 +6341,7 @@ paths:
     put:
       tags:
         - Enrollment Admin / Registrations
-      summary: "Explicitly submits a Registration - sets its status to Submitted. Terminal, like approve: a\r\nlater Update/UpdateScreen/StartOver progress recompute does not revert it. The body's\r\n`tenantId` and `id` must match the route. Returns the identity only."
+      summary: "Explicitly submits a Registration - sets its status to Submitted. Terminal: a\r\nlater Update/UpdateScreen/StartOver progress recompute does not revert it. The body's\r\n`tenantId` and `id` must match the route. Returns the identity only."
       operationId: SubmitEnrollmentRegistration
       parameters:
         - name: tenantId
@@ -6698,7 +6579,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: "Lists Registrations - a parent's enrollment submission requesting a seat in a School/District\r\nProgram - one row per registration, newest update first."
-      description: "`search` matches the student's name, the record id, the student's local code and the school name.\r\n            `pathwayCode` is a pathway code (`NewStudent`, `CurrentStudent`). `status` is a registration status\r\n            (`Pending`, `InProgress`, `Submitted`, `Approved`, `Rejected`, `Exited`) or\r\n            `Deleted`, which lists the deleted registrations that are hidden otherwise. `grade` is a\r\n            comma-separated list of grade codes (`EE`, `PK3`, `PK4`, `PK`, `KG`, `01`..`12`),\r\n            any of which matches; a registration with no grade matches none. `year` is a comma-separated list of\r\n            `Current`, `Future` and `Past`, any of which matches: the school year of the registration's round\r\n            against the district's current year, where a registration in no round is `Current`. The filters combine with\r\n            `filter`. Rows that tie on the sort keep one order from page to page."
+      description: "`search` matches the student's name, the record id, the student's local code and the school name.\r\n            `pathwayCode` is a pathway code (`NewStudent`, `CurrentStudent`). `status` is a registration status\r\n            (`Pending`, `InProgress`, `Submitted`, `Exited`) or\r\n            `Deleted`, which lists the deleted registrations that are hidden otherwise. `grade` is a\r\n            comma-separated list of grade codes (`EE`, `PK3`, `PK4`, `PK`, `KG`, `01`..`12`),\r\n            any of which matches; a registration with no grade matches none. `year` is a comma-separated list of\r\n            `Current`, `Future` and `Past`, any of which matches: the school year of the registration's round\r\n            against the district's current year, where a registration in no round is `Current`. The filters combine with\r\n            `filter`. Rows that tie on the sort keep one order from page to page."
       operationId: GetEnrollmentRegistrations
       parameters:
         - name: tenantId
@@ -12123,7 +12004,7 @@ components:
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ProgramSchoolYearDto'
           nullable: true
-        approvedApplicationCount:
+        acceptedApplicationCount:
           type: integer
           format: int32
         isOutOfDistrictNotAllowed:
@@ -12588,7 +12469,7 @@ components:
           type: string
           nullable: true
       additionalProperties: false
-      description: "One row of the registrations list. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Status is a registration status\r\n(`Pending`, `InProgress`, `Submitted`, `Approved`, `Rejected`, `Exited`) or\r\n`Deleted`, which wins over the stored status. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Grade is the student's grade code (`KG`,\r\n`01`..), absent until the family answers it. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.PathwayCode is `NewStudent` or `CurrentStudent`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.SchoolName is the accepted program's\r\nschool, else the registration's own school, and absent with neither (AB#19955). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.LastUpdatedDateTime is the last\r\nwrite, or the creation when there was none. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Progress is a percentage, absent when the\r\nstored value cannot be read. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.SchoolYear is the school year the registration is for (\"2027-2028\"): its\r\nround's, else the district's current year (AB#19955). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Year is where it stands against the district's\r\ncurrent year: `Current`, `Future` or `Past`."
+      description: "One row of the registrations list. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Status is a registration status\r\n(`Pending`, `InProgress`, `Submitted`, `Exited`) or\r\n`Deleted`, which wins over the stored status. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Grade is the student's grade code (`KG`,\r\n`01`..), absent until the family answers it. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.PathwayCode is `NewStudent` or `CurrentStudent`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.SchoolName is the accepted program's\r\nschool, else the registration's own school, and absent with neither (AB#19955). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.LastUpdatedDateTime is the last\r\nwrite, or the creation when there was none. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Progress is a percentage, absent when the\r\nstored value cannot be read. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.SchoolYear is the school year the registration is for (\"2027-2028\"): its\r\nround's, else the district's current year (AB#19955). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto.Year is where it stands against the district's\r\ncurrent year: `Current`, `Future` or `Past`."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListPageDto:
       type: object
       properties:
@@ -12619,7 +12500,7 @@ components:
           format: uuid
           nullable: true
       additionalProperties: false
-      description: "What a registration approve, submit, reject or application approve reports back - just the identity, not\r\nthe registration. Compare ProgramMutationResultDto: a client that needs the saved state re-reads\r\nthe registration."
+      description: "What a registration submit or reopen, or an application accept or decline, reports back - just the identity, not\r\nthe registration. Compare ProgramMutationResultDto: a client that needs the saved state re-reads\r\nthe registration."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationRequirementDto:
       type: object
       properties:
