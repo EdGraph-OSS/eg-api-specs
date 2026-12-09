@@ -1089,7 +1089,7 @@ paths:
     get:
       tags:
         - Enrollment Admin / Applications
-      summary: "Downloads the Applications list as a CSV file (AB#19979): every application the filters match, not one page,\r\nwith the columns Student Name, Student ID (\"Not yet assigned\" until the student has one), Grade, Pathway,\r\nPriority Structure, Program Name, Program Code, Application ID, School, Round, Year, Priority, Priority Override,\r\nProgram Rank (Ranking programs only) and Status (the one value the list shows)."
+      summary: "Downloads the Applications list as a CSV file (AB#19979): every application the filters match, not one page,\r\nwith the columns Student Name, Student ID (\"Not yet assigned\" until the student has one), Grade, Pathway,\r\nPriority Structure, Program Name, Program Code, Application ID (the full id), School, Round, Year, Priority, Priority Override,\r\nProgram Rank (Ranking programs only) and Status (the one value the list shows)."
       description: "Takes the list's filters, with the same meaning, and no paging. A campus persona exports only the applications\r\nto its schools' programs. Each export is logged with the caller, the filters and the number of rows."
       operationId: ExportEnrollmentApplications
       parameters:
