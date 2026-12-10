@@ -7952,6 +7952,182 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applications/export':
+    get:
+      tags:
+        - Enrollment Admin / Applications
+      summary: "Downloads the Applications list as a CSV file (AB#19979): every application the filters match, not one page,\r\nwith the columns Student Name, Student ID (\"Not yet assigned\" until the student has one), Grade, Pathway,\r\nPriority Structure, Program Name, Program Code, Application ID (the full id), School, Round, Year, Priority, Priority Override,\r\nProgram Rank (Ranking programs only) and Status (the one value the list shows)."
+      description: "Takes the list's filters, with the same meaning, and no paging. A campus persona exports only the applications\r\nto its schools' programs. Each export is logged with the caller, the filters and the number of rows."
+      operationId: ExportEnrollmentApplications
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: schoolLocalCode
+          in: query
+          schema:
+            type: string
+        - name: programId
+          in: query
+          schema:
+            type: string
+        - name: priorityStructure
+          in: query
+          schema:
+            type: string
+        - name: eligibilityStatus
+          in: query
+          schema:
+            type: string
+        - name: offerStatus
+          in: query
+          schema:
+            type: string
+        - name: decisionStatus
+          in: query
+          schema:
+            type: string
+        - name: pathwayCode
+          in: query
+          schema:
+            type: string
+        - name: applicationRoundId
+          in: query
+          schema:
+            type: string
+        - name: includeRemoved
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: 'The CSV file, UTF-8 with a byte-order mark.'
+        '400':
+          description: Bad Request. A filter value was not recognised.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applications':
+    get:
+      tags:
+        - Enrollment Admin / Applications
+      summary: "Lists Applications (AB#19979): one row per Registration Application across the tenant, sorted by the student's\r\nlast then first name, with the program, its school and the registration's round."
+      description: "`search` matches, word by word, the student's first or last name or local code, the program's name or code,\r\n            the program school's name or the application id. `schoolLocalCode` and `programId` are\r\n            comma-separated, any of which matches. `priorityStructure` is `General`, `DualLanguage`,\r\n            `ApplicationBased`, `Ranking` or `PreK`. `eligibilityStatus` is `NotReviewed`,\r\n            `Eligible` or `NotEligible`; `offerStatus``Pending`, `Offered`, `Waitlisted`\r\n            or `NotOffered`; `decisionStatus``Pending`, `Accepted`, `Declined` or\r\n            `Expired`. `pathwayCode` is `CurrentStudent` or `NewStudent`. Removed applications are\r\n            listed only with `includeRemoved=true`, and counted in `removedCount` either way. A campus persona\r\n            sees only the applications to its schools' programs."
+      operationId: GetEnrollmentApplications
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: pageIndex
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: schoolLocalCode
+          in: query
+          schema:
+            type: string
+        - name: programId
+          in: query
+          schema:
+            type: string
+        - name: priorityStructure
+          in: query
+          schema:
+            type: string
+        - name: eligibilityStatus
+          in: query
+          schema:
+            type: string
+        - name: offerStatus
+          in: query
+          schema:
+            type: string
+        - name: decisionStatus
+          in: query
+          schema:
+            type: string
+        - name: pathwayCode
+          in: query
+          schema:
+            type: string
+        - name: applicationRoundId
+          in: query
+          schema:
+            type: string
+        - name: includeRemoved
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListPageDto'
+        '400':
+          description: Bad Request. A filter value was not recognised.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/programs/{programId}/capacities':
     get:
       tags:
@@ -55018,6 +55194,130 @@ components:
           nullable: true
       additionalProperties: false
       description: "An address and, once resolved, its point. A suggestion from address-suggestions carries no point (both null);\r\n            address-point returns one with its point."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto:
+      type: object
+      properties:
+        registrationId:
+          type: string
+          format: uuid
+          nullable: true
+        applicationId:
+          type: string
+          format: uuid
+          nullable: true
+        registrationStatus:
+          type: string
+          nullable: true
+        studentId:
+          type: string
+          format: uuid
+          nullable: true
+        studentFirstName:
+          type: string
+          nullable: true
+        studentLastName:
+          type: string
+          nullable: true
+        studentLocalCode:
+          type: string
+          nullable: true
+        studentGradeLevel:
+          type: string
+          nullable: true
+        pathwayCode:
+          type: string
+          nullable: true
+        pathwayLabel:
+          type: string
+          nullable: true
+        programId:
+          type: string
+          format: uuid
+          nullable: true
+        programName:
+          type: string
+          nullable: true
+        programCode:
+          type: string
+          nullable: true
+        priorityStructure:
+          type: string
+          nullable: true
+        schoolId:
+          type: string
+          format: uuid
+          nullable: true
+        schoolName:
+          type: string
+          nullable: true
+        schoolLocalCode:
+          type: string
+          nullable: true
+        applicationRoundId:
+          type: string
+          format: uuid
+          nullable: true
+        roundCode:
+          type: string
+          nullable: true
+        roundLabel:
+          type: string
+          nullable: true
+        schoolYearCode:
+          type: string
+          nullable: true
+        schoolYearLabel:
+          type: string
+          nullable: true
+        preferenceRank:
+          type: integer
+          format: int32
+        priority:
+          type: integer
+          format: int32
+          nullable: true
+        priorityOverride:
+          type: integer
+          format: int32
+          nullable: true
+        programRank:
+          type: integer
+          format: int32
+          nullable: true
+        eligibilityStatus:
+          type: string
+        offerStatus:
+          type: string
+        decisionStatus:
+          type: string
+        isDeleted:
+          type: boolean
+      additionalProperties: false
+      description: "One application on the Applications list. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.StudentId is absent until the registration is linked to a\r\nstudent record. The program and school fields are absent when the program no longer resolves, the round fields\r\nwhen the registration has no round. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.PriorityStructure is `General`, `DualLanguage`,\r\n`ApplicationBased`, `Ranking` or `PreK`. The statuses are by name, as on the registration:\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.EligibilityStatus NotReviewed, Eligible or NotEligible; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.OfferStatus Pending, Offered,\r\nWaitlisted or NotOffered; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.DecisionStatus Pending, Accepted, Declined or Expired.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.IsDeleted is an application staff removed."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListPageDto:
+      type: object
+      properties:
+        pageIndex:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        count:
+          type: integer
+          format: int64
+        unfilteredCount:
+          type: integer
+          format: int64
+        removedCount:
+          type: integer
+          format: int64
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto'
+      additionalProperties: false
+      description: "One page of the Applications list (AB#19979). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListPageDto.Count is every application the filters match,\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListPageDto.UnfilteredCount every application the caller can see with no filter (the \"Y\" of \"X of Y\"; it counts\r\nremoved applications only while they are listed), and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListPageDto.RemovedCount the removed applications the other\r\nfilters match, whether or not they are listed."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRequirementsDto:
       type: object
       properties:
