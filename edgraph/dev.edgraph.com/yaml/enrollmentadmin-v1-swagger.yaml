@@ -13644,6 +13644,13 @@ components:
           type: boolean
           description: "Staff's override of siblingAttending (AB#19881): true or false while staff have overridden it, unset when they\r\nhave not. While set, it is what the priority reads. Set only by UpdateRegistrationApplicationSiblingAttendingOverride."
           nullable: true
+        lastModifiedBy:
+          type: string
+          description: "Who last changed the application - staff, the parent or the system - and when (ISO 8601) (AB#20069). Unset\r\nwhen nothing was ever recorded. Read-only."
+          nullable: true
+        lastModifiedDateTime:
+          type: string
+          nullable: true
       additionalProperties: false
       description: "One Program-seat choice on a Registration - zero-to-many, independently accepted or declined. See\r\nAcceptRegistrationApplication / DeclineRegistrationApplication / GetRegistrationApplications."
     EnrollmentApi.EnrollmentRegistrations.V1.RegistrationApplicationsListResponse:
