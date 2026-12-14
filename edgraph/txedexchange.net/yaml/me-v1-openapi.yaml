@@ -1362,7 +1362,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     SettingsApi.UserSettings.V1.CreateUserSettingResponse:
       type: object
       properties:

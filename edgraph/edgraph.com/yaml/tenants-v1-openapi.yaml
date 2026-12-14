@@ -10113,6 +10113,9 @@ components:
         secretExpirationDateTime:
           type: string
           nullable: true
+        isTenantAdmin:
+          type: boolean
+          nullable: true
       additionalProperties: false
     IdentityApi.ApiClient.V1.RegenerateApiClientSecretRequest:
       type: object
@@ -10157,6 +10160,9 @@ components:
             $ref: '#/components/schemas/IdentityApi.ApiClient.V1.ApiClaim'
           nullable: true
           readOnly: true
+        isTenantAdmin:
+          type: boolean
+          nullable: true
       additionalProperties: false
     IdentityApi.ClientSettingsType.V1.ClientSettingsTypeResponse:
       type: object
@@ -11931,7 +11937,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     Microsoft.AspNetCore.Mvc.ValidationProblemDetails:
       type: object
       properties:
@@ -11957,7 +11962,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     System.Net.HttpStatusCode:
       enum:
         - Continue
@@ -11974,14 +11978,14 @@ components:
         - MultiStatus
         - AlreadyReported
         - IMUsed
-        - Ambiguous
-        - Moved
-        - Redirect
-        - RedirectMethod
+        - MultipleChoices
+        - MovedPermanently
+        - Found
+        - SeeOther
         - NotModified
         - UseProxy
         - Unused
-        - TemporaryRedirect
+        - RedirectKeepVerb
         - PermanentRedirect
         - BadRequest
         - Unauthorized

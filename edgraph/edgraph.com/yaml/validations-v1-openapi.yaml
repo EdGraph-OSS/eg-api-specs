@@ -3652,7 +3652,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     ValidationsApi.Containers.V1.CollectionUploadedResponse:
       type: object
       properties:

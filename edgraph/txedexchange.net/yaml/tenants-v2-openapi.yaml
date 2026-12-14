@@ -2484,7 +2484,6 @@ components:
         instance:
           type: string
           nullable: true
-      additionalProperties: { }
     SettingsApi.ClientSettings.V1.ClientSettingMessage:
       type: object
       properties:
