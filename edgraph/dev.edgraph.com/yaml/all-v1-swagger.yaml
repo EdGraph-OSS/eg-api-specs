@@ -69093,6 +69093,9 @@ components:
           type: integer
           format: int32
           nullable: true
+        version:
+          type: string
+          nullable: true
       additionalProperties: false
     IMSAdminApi.V1.Instances.ExportState:
       enum:
@@ -69186,6 +69189,9 @@ components:
           type: integer
           format: int32
           nullable: true
+        version:
+          type: string
+          nullable: true
       additionalProperties: false
     IMSAdminApi.V1.Instances.InstanceProfileResponse:
       type: object
@@ -69231,6 +69237,9 @@ components:
         schoolYear:
           type: integer
           format: int32
+          nullable: true
+        version:
+          type: string
           nullable: true
       additionalProperties: false
     IMSAdminApi.V1.Instances.InstanceResetResponse:
