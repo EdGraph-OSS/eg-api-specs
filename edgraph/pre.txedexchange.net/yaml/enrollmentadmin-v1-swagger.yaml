@@ -7716,6 +7716,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/settings/{code}':
+    put:
+      tags:
+        - Enrollment Admin / Settings
+      summary: "Creates or updates one of the tenant's enrollment settings. Needs the EnrollmentAdmin.Admin role or the Super\r\nAdmin persona; the tenant's role does not matter (AB#20342)."
+      operationId: SaveEnrollmentSetting
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: code
+          in: path
+          description: 'customBranding, enrollmentGlobalConfiguration, policyAcknowledgements, enrollmentTenantDNS, enrollmentScreenConfiguration or enrollmentPathwayScreens.'
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The setting was saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsApi.TenantSettings.V1.SetTenantSettingResponse'
+        '400':
+          description: 'The code is not an enrollment setting, or the value is missing; nothing was saved.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/settings/publish':
     post:
       tags:
@@ -9399,6 +9464,13 @@ components:
           description: A current student stays in the program they are in.
       additionalProperties: false
       description: Which ways of registering a round offers. Each is on or off; one left out is off.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto:
+      type: object
+      properties:
+        value:
+          nullable: true
+      additionalProperties: false
+      description: 'The new value of an enrollment setting, replacing the stored one.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SetContactEmployeeVerifiedRequestDto:
       required:
         - isEmployeeVerified
@@ -13456,6 +13528,8 @@ components:
           type: boolean
         canOverridePriority:
           type: boolean
+        canSaveSettings:
+          type: boolean
       additionalProperties: false
       description: 'What the current user may use in the enrollment admin app, calculated from their access token.'
     EdGraph.HttpAggregators.Tenant.Api.Services.EnrollmentAdminAccess.EnrollmentAdminAccessItem:
@@ -14035,6 +14109,13 @@ components:
         instance:
           type: string
           nullable: true
+    SettingsApi.TenantSettings.V1.SetTenantSettingResponse:
+      type: object
+      properties:
+        settingId:
+          type: string
+          nullable: true
+      additionalProperties: false
   securitySchemes:
     oauth2:
       type: oauth2
