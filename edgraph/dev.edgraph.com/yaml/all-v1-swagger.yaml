@@ -50366,6 +50366,8 @@ components:
         state:
           type: string
           nullable: true
+        ownerTenant:
+          $ref: '#/components/schemas/AnalyticsApi.Reports.V1.ReportOwnerTenant'
       additionalProperties: false
       description: Entities
     AnalyticsApi.Reports.V1.AnalyticsReportDataset:
@@ -50399,6 +50401,20 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    AnalyticsApi.Reports.V1.ReportOwnerTenant:
+      type: object
+      properties:
+        tenantId:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: 'The tenant that owns a report, shown in the Source column; unset until the report has an owner.'
     AnalyticsApi.Reports.V1.ReportPaginatedItemsResponse:
       type: object
       properties:
