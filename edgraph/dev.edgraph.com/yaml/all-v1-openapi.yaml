@@ -55498,12 +55498,12 @@ components:
           nullable: true
         offers:
           type: integer
-          description: How many offers the run made.
+          description: How many applications the run offered a seat.
           format: int32
           nullable: true
         waitlisted:
           type: integer
-          description: How many registrations the run waitlisted.
+          description: How many applications the run waitlisted.
           format: int32
           nullable: true
         createdBy:
@@ -55528,6 +55528,14 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRefDto'
         jobExecution:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.JobExecutionDto'
+        isSimulation:
+          type: boolean
+          description: Whether the run is a simulation. A simulation's results are never published.
+        notOffered:
+          type: integer
+          description: "How many applications the run did not offer a seat, because the student was offered one\r\n            higher up their own ranking. Absent for a failed run and for a run completed before it was counted."
+          format: int32
+          nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundWindowMutationResultDto:
