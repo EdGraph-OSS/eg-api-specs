@@ -528,6 +528,64 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/summary':
+    get:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20278: a lottery run's summary for the Review Lottery Run screen - one row per school, program and grade the\r\nrun saved seats for or recorded results in, with the seats the run saved when it ran and its results counted by\r\nstatus, plus the run's total seats and applications. Any run status: a running run returns what it has recorded\r\nso far. `seats` and `totalSeats` are null for a run from before seats were saved."
+      operationId: GetApplicationRoundRunSummary
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryResponseDto'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}':
     get:
       tags:
@@ -11085,6 +11143,73 @@ components:
           nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryResponseDto:
+      type: object
+      properties:
+        totalSeats:
+          type: integer
+          description: "The rows' seats added up, an over-committed (negative) row counting as 0. Null when the run\r\n            saved no seats (a run from before seats were saved)."
+          format: int32
+          nullable: true
+        applications:
+          type: integer
+          description: 'Every result the run recorded: one per application it considered.'
+          format: int32
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryRowDto'
+          description: 'Ordered by school name, program name, then grade.'
+      additionalProperties: false
+      description: "AB#20278: a lottery run's summary for the Review Lottery Run screen - the seats the run saved when it ran, and its\r\nresults counted by status, one row per school, program and grade."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryRowDto:
+      type: object
+      properties:
+        schoolId:
+          type: string
+          description: Null when the program's school is not known.
+          format: uuid
+          nullable: true
+        schoolName:
+          type: string
+          description: '`Unknown school` when the program''s school is not known.'
+          nullable: true
+        programId:
+          type: string
+          description: The program's id.
+          format: uuid
+          nullable: true
+        programName:
+          type: string
+          description: "The name the run saved; for a row without saved seats the program's current name, or\r\n            `Unknown program`."
+          nullable: true
+        grade:
+          type: string
+          description: The grade.
+          nullable: true
+        seats:
+          type: integer
+          description: "The run's saved net seats, signed: negative means over-committed. Null when the run saved none\r\n            for this program and grade."
+          format: int32
+          nullable: true
+        applicants:
+          type: integer
+          description: 'The run''s results for this program and grade, whatever their status.'
+          format: int32
+        offered:
+          type: integer
+          description: 'Of those, offered a seat.'
+          format: int32
+        waitlisted:
+          type: integer
+          description: 'Of those, waitlisted.'
+          format: int32
+        notOffered:
+          type: integer
+          description: 'Of those, not offered a seat because the student was offered one higher up their ranking.'
+          format: int32
+      additionalProperties: false
+      description: One program and grade of a run's summary.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundWindowMutationResultDto:
       type: object
       properties:
