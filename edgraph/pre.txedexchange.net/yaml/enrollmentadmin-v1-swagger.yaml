@@ -438,6 +438,96 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/logs':
+    get:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20375 / AB#20272: the log of a lottery run's job, a page at a time - the same entries as the Data Sync log,\r\nunder the Lottery screen's access. A run whose job DataSync has not recorded yet has an empty log."
+      operationId: GetApplicationRoundRunLogs
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: pageSize
+          in: query
+          description: ''
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: pageIndex
+          in: query
+          description: ''
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: orderBy
+          in: query
+          description: ''
+          schema:
+            type: string
+            default: ''
+        - name: filter
+          in: query
+          description: ''
+          schema:
+            type: string
+            default: ''
+        - name: search
+          in: query
+          description: ''
+          schema:
+            type: string
+            default: ''
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSyncApi.JobExecutionLog.V1.JobExecutionLogEntryPaginatedItemsViewModel'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}':
     get:
       tags:
@@ -545,6 +635,83 @@ paths:
                   $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
         '404':
           description: The round could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+    post:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20375: starts a lottery run of the round - a simulation or the official run. Creating the run starts the\r\ndistrict's Enrollment Lottery job, under a new execution id; the run returned is Running. The run takes the\r\nround's grades and programs."
+      operationId: StartApplicationRoundRun
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '201':
+          description: The run was created and its job is starting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
+        '400':
+          description: Bad Request. `isSimulation` is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The round could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: 'An official run before the round''s lottery run date, or while another official run is running.'
           content:
             application/json:
               schema:
@@ -8477,6 +8644,55 @@ paths:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
 components:
   schemas:
+    DataSyncApi.JobExecutionLog.V1.JobExecutionLogEntry:
+      type: object
+      properties:
+        tenantId:
+          type: string
+          nullable: true
+        jobId:
+          type: string
+          nullable: true
+        jobExecutionId:
+          type: string
+          nullable: true
+        message:
+          type: string
+          nullable: true
+        messageType:
+          $ref: '#/components/schemas/DataSyncApi.JobExecutionLog.V1.MessageType'
+        loggedDateTime:
+          type: string
+          nullable: true
+        errorCode:
+          type: string
+          nullable: true
+      additionalProperties: false
+    DataSyncApi.JobExecutionLog.V1.JobExecutionLogEntryPaginatedItemsViewModel:
+      type: object
+      properties:
+        pageIndex:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        count:
+          type: integer
+          format: int64
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DataSyncApi.JobExecutionLog.V1.JobExecutionLogEntry'
+          nullable: true
+      additionalProperties: false
+    DataSyncApi.JobExecutionLog.V1.MessageType:
+      enum:
+        - Information
+        - Warning
+        - SyncError
+        - FatalError
+      type: string
     EdGraph.Common.Errors.Core.ProblemDetails:
       type: object
       properties:
@@ -9510,6 +9726,16 @@ components:
           type: boolean
       additionalProperties: false
       description: 'Sets the persona assigned to a role for the tenant in the route: at most one identifier, none to remove it.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto:
+      required:
+        - isSimulation
+      type: object
+      properties:
+        isSimulation:
+          type: boolean
+          description: "Required. `true` for a simulation, `false` for the official run. The Enrollment\r\n            Service refuses an official run before the round's lottery run date, or while another official run is running."
+      additionalProperties: false
+      description: "AB#20375: starts a lottery run of the round from the Lottery hub. Creating the run starts the district's\r\nEnrollment Lottery job. The run takes its grades and programs from the round."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartContactImpersonationRequestDto:
       required:
         - channel
@@ -10899,12 +11125,12 @@ components:
           nullable: true
         offers:
           type: integer
-          description: How many offers the run made.
+          description: How many applications the run offered a seat.
           format: int32
           nullable: true
         waitlisted:
           type: integer
-          description: How many registrations the run waitlisted.
+          description: How many applications the run waitlisted.
           format: int32
           nullable: true
         createdBy:
@@ -10929,6 +11155,14 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRefDto'
         jobExecution:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.JobExecutionDto'
+        isSimulation:
+          type: boolean
+          description: Whether the run is a simulation. A simulation's results are never published.
+        notOffered:
+          type: integer
+          description: "How many applications the run did not offer a seat, because the student was offered one\r\n            higher up their own ranking. Absent for a failed run and for a run completed before it was counted."
+          format: int32
+          nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundWindowMutationResultDto:
@@ -11833,6 +12067,10 @@ components:
         error:
           type: string
           description: Why the run failed; absent otherwise.
+          nullable: true
+        jobId:
+          type: string
+          description: 'AB#20387: the DataSync job the run was started on; absent until DataSync records it.'
           nullable: true
       additionalProperties: false
       description: 'A run''s job execution, as the Jobs Framework shapes an execution.'
