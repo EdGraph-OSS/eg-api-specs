@@ -13958,6 +13958,19 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    EnrollmentApi.EnrollmentRegistrations.V1.RegistrationOverrideCodeMessage:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        code:
+          type: string
+          nullable: true
+        label:
+          type: string
+          nullable: true
+      additionalProperties: false
     EnrollmentApi.EnrollmentRegistrations.V1.RegistrationProgramSchoolMessage:
       type: object
       properties:
@@ -14078,6 +14091,13 @@ components:
           format: int32
         programSchool:
           $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationProgramSchoolMessage'
+        overrideCodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationOverrideCodeMessage'
+          description: "The override codes of the student's enrollment for the registration's school year, as the registration stores\r\nthem. Empty when there are none (AB#20367)."
+          nullable: true
+          readOnly: true
       additionalProperties: false
     EnrollmentApi.EnrollmentRegistrations.V1.RegistrationSchoolMessage:
       type: object
