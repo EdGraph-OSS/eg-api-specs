@@ -7395,6 +7395,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/publish':
+    post:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20282: publishes an official run's results onto the round's applications - offer status, waitlist position\r\nand, for a new offer, a deadline 14 days from now - and returns the run, now with `publishedBy`,\r\n`publishedDateTime` and the applications it skipped. A round is published once: offers go out from it."
+      description: "An application whose offer status is no longer Pending is skipped (`OfferStatusSet`), and so is one whose\r\nregistration changed while publish wrote it (`ChangedDuringPublish`); both are listed in\r\n`skippedApplications` for staff to look at. Safe to call again after a failure part way: it writes only what\r\nis left. The body is empty."
+      operationId: PublishApplicationRoundRun
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: The round.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: The run.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The run was published.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: "Nothing was written: the run is a simulation, is not Completed, or is already published; another\r\n            run of the round is published; or the run's inputs (applications, their grade, rank, priority, lottery number or\r\n            student, or the seats) no longer match the round, or it has no saved seats. The problem's detail says which, and\r\n            names what changed."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/results':
     get:
       tags:
@@ -7739,7 +7804,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'An official run before the round''s lottery run date, or while another official run is running.'
+          description: "An official run before the round's lottery run date, or while another official run is running,\r\n            or the round is published (AB#20282): a published round takes no more runs, simulations included."
           content:
             application/json:
               schema:
@@ -55874,6 +55939,21 @@ components:
           description: "How many applications the run did not offer a seat, because the student was offered one\r\n            higher up their own ranking. Absent for a failed run and for a run completed before it was counted."
           format: int32
           nullable: true
+        publishedBy:
+          type: string
+          description: 'AB#20282: who published the run''s results onto the applications; absent until published.'
+          nullable: true
+        publishedDateTime:
+          type: string
+          description: "AB#20282: when the run was published; absent until published. An offer expires 14\r\n            days after it."
+          format: date-time
+          nullable: true
+        skippedApplications:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSkippedApplicationDto'
+          description: "AB#20282: the applications publish left alone; absent until published, and an\r\n            empty list when publish skipped none."
+          nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultDto:
@@ -56031,6 +56111,29 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetsDto'
       additionalProperties: false
       description: "AB#20277: one page of a lottery run's results for the View Applications screen - one row per application the run\r\ndecided, with what the run saw."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSkippedApplicationDto:
+      type: object
+      properties:
+        registrationId:
+          type: string
+          description: The application's registration.
+          format: uuid
+          nullable: true
+        applicationId:
+          type: string
+          description: The application.
+          format: uuid
+          nullable: true
+        offerStatus:
+          type: string
+          description: "The offer status it had then: `Pending`, `Offered`, `Waitlisted`,\r\n            `NotOffered`…"
+          nullable: true
+        reason:
+          type: string
+          description: "`OfferStatusSet` (it already had a result) or `ChangedDuringPublish` (its\r\n            registration changed while publish wrote it)."
+          nullable: true
+      additionalProperties: false
+      description: 'AB#20282: an application publish left alone, for staff to look at.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryResponseDto:
       type: object
       properties:
