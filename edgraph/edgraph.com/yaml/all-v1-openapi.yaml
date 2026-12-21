@@ -7305,6 +7305,96 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/logs':
+    get:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20375 / AB#20272: the log of a lottery run's job, a page at a time - the same entries as the Data Sync log,\r\nunder the Lottery screen's access. A run whose job DataSync has not recorded yet has an empty log."
+      operationId: GetApplicationRoundRunLogs
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: pageSize
+          in: query
+          description: ''
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: pageIndex
+          in: query
+          description: ''
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: orderBy
+          in: query
+          description: ''
+          schema:
+            type: string
+            default: ''
+        - name: filter
+          in: query
+          description: ''
+          schema:
+            type: string
+            default: ''
+        - name: search
+          in: query
+          description: ''
+          schema:
+            type: string
+            default: ''
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSyncApi.JobExecutionLog.V1.JobExecutionLogEntryPaginatedItemsViewModel'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}':
     get:
       tags:
@@ -7412,6 +7502,83 @@ paths:
                   $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
         '404':
           description: The round could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+    post:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20375: starts a lottery run of the round - a simulation or the official run. Creating the run starts the\r\ndistrict's Enrollment Lottery job, under a new execution id; the run returned is Running. The run takes the\r\nround's grades and programs."
+      operationId: StartApplicationRoundRun
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '201':
+          description: The run was created and its job is starting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
+        '400':
+          description: Bad Request. `isSimulation` is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The round could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: 'An official run before the round''s lottery run date, or while another official run is running.'
           content:
             application/json:
               schema:
@@ -14583,6 +14750,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/settings/{code}':
+    put:
+      tags:
+        - Enrollment Admin / Settings
+      summary: "Creates or updates one of the tenant's enrollment settings. Needs the EnrollmentAdmin.Admin role or the Super\r\nAdmin persona; the tenant's role does not matter (AB#20342)."
+      operationId: SaveEnrollmentSetting
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: code
+          in: path
+          description: 'customBranding, enrollmentGlobalConfiguration, policyAcknowledgements, enrollmentTenantDNS, enrollmentScreenConfiguration or enrollmentPathwayScreens.'
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The setting was saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsApi.TenantSettings.V1.SetTenantSettingResponse'
+        '400':
+          description: 'The code is not an enrollment setting, or the value is missing; nothing was saved.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/settings/publish':
     post:
       tags:
@@ -52754,8 +52986,12 @@ components:
         isOutOfDistrictNotAllowed:
           type: boolean
           nullable: true
+        programDescription:
+          maxLength: 2000
+          type: string
+          nullable: true
       additionalProperties: false
-      description: "The body of a Program creation. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.SchoolId, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.ProgramTypeId and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.RequirementIds are record ids of existing rows; the service copies their display\r\nfields onto the program and rejects an id it cannot find. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.PriorityStructure is one of\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.ProgramPriorityStructures.Names, or null to create the program with none chosen.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.IsOutOfDistrictNotAllowed true means only students who live in the district may apply;\r\nnull or false creates the program open to everyone."
+      description: "The body of a Program creation. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.SchoolId, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.ProgramTypeId and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.RequirementIds are record ids of existing rows; the service copies their display\r\nfields onto the program and rejects an id it cannot find. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.PriorityStructure is one of\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.ProgramPriorityStructures.Names, or null to create the program with none chosen.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.IsOutOfDistrictNotAllowed true means only students who live in the district may apply;\r\nnull or false creates the program open to everyone.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.ProgramDescription is what the program is, as rich text up to 2,000 characters, which families see in\r\nthe program details in place of the general sentence; null or empty creates the program with none."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateRegistrationRequestDto:
       required:
         - contacts
@@ -53304,6 +53540,13 @@ components:
           description: A current student stays in the program they are in.
       additionalProperties: false
       description: Which ways of registering a round offers. Each is on or off; one left out is off.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto:
+      type: object
+      properties:
+        value:
+          nullable: true
+      additionalProperties: false
+      description: 'The new value of an enrollment setting, replacing the stored one.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SetContactEmployeeVerifiedRequestDto:
       required:
         - isEmployeeVerified
@@ -53339,6 +53582,16 @@ components:
           type: boolean
       additionalProperties: false
       description: 'Sets the persona assigned to a role for the tenant in the route: at most one identifier, none to remove it.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartApplicationRoundRunRequestDto:
+      required:
+        - isSimulation
+      type: object
+      properties:
+        isSimulation:
+          type: boolean
+          description: "Required. `true` for a simulation, `false` for the official run. The Enrollment\r\n            Service refuses an official run before the round's lottery run date, or while another official run is running."
+      additionalProperties: false
+      description: "AB#20375: starts a lottery run of the round from the Lottery hub. Creating the run starts the district's\r\nEnrollment Lottery job. The run takes its grades and programs from the round."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.StartContactImpersonationRequestDto:
       required:
         - channel
@@ -53757,12 +54010,16 @@ components:
         isOutOfDistrictNotAllowed:
           type: boolean
           nullable: true
+        programDescription:
+          maxLength: 2000
+          type: string
+          nullable: true
         priorityStructure:
           type: string
           description: "Which priority list the program's applicants are ranked by: one of\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.ProgramPriorityStructures.Names. Unlike every other field here, leaving it out of\r\nthe body is not the same as sending null:\r\n<list type=\"bullet\"><item>not in the body - the program keeps the priority structure it has;</item><item>`null` - the priority structure is cleared, the program has none chosen;</item><item>a name - the priority structure is replaced.</item></list>"
           nullable: true
       additionalProperties: false
-      description: "The body of a Program update. The school never changes; the program type and the requirement\r\nset are replaced from the ids given here (an empty list clears the requirements).\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto.IsOutOfDistrictNotAllowed left out or null keeps the program's stored value, so a\r\ncaller that does not carry it cannot reopen the program to out-of-district applicants by saving it."
+      description: "The body of a Program update. The school never changes; the program type and the requirement\r\nset are replaced from the ids given here (an empty list clears the requirements).\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto.IsOutOfDistrictNotAllowed left out or null keeps the program's stored value, so a\r\ncaller that does not carry it cannot reopen the program to out-of-district applicants by saving it.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto.ProgramDescription left out or null keeps the program's stored description, the same way; an empty\r\nstring clears it. At most 2,000 characters of rich text."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramSchoolYearsRequestDto:
       required:
         - schoolYears
@@ -55482,12 +55739,12 @@ components:
           nullable: true
         offers:
           type: integer
-          description: How many offers the run made.
+          description: How many applications the run offered a seat.
           format: int32
           nullable: true
         waitlisted:
           type: integer
-          description: How many registrations the run waitlisted.
+          description: How many applications the run waitlisted.
           format: int32
           nullable: true
         createdBy:
@@ -55512,6 +55769,14 @@ components:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRefDto'
         jobExecution:
           $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.JobExecutionDto'
+        isSimulation:
+          type: boolean
+          description: Whether the run is a simulation. A simulation's results are never published.
+        notOffered:
+          type: integer
+          description: "How many applications the run did not offer a seat, because the student was offered one\r\n            higher up their own ranking. Absent for a failed run and for a run completed before it was counted."
+          format: int32
+          nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundWindowMutationResultDto:
@@ -56417,6 +56682,10 @@ components:
           type: string
           description: Why the run failed; absent otherwise.
           nullable: true
+        jobId:
+          type: string
+          description: 'AB#20387: the DataSync job the run was started on; absent until DataSync records it.'
+          nullable: true
       additionalProperties: false
       description: 'A run''s job execution, as the Jobs Framework shapes an execution.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.LinearRingDto:
@@ -57315,8 +57584,13 @@ components:
           type: boolean
         requiresAcknowledgment:
           type: boolean
+        translations:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementTranslationDto'
+          nullable: true
       additionalProperties: false
-      description: "Something a family must satisfy for a program. Programs embed a copy of it\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto), where `requirementId` is this row's EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Id.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequirementType is one of `document`, `url`, `information` or\r\n`event`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsUploadEnabled can only be true for a `document` or an `event`.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsRequired false means the requirement is optional. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Url is the online\r\nform of a `url` requirement, absent for other types. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsDistrictWide marks a\r\nrequirement every registration must meet; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequiresReview says staff verify the document.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequiresAcknowledgment is true for an `information` requirement, which the family acknowledges\r\n(AB#19901); the enrollment service sets it from the type."
+      description: "Something a family must satisfy for a program. Programs embed a copy of it\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementRefDto), where `requirementId` is this row's EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Id.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequirementType is one of `document`, `url`, `information` or\r\n`event`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsUploadEnabled can only be true for a `document` or an `event`.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsRequired false means the requirement is optional. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Url is the online\r\nform of a `url` requirement, absent for other types. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.IsDistrictWide marks a\r\nrequirement every registration must meet; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequiresReview says staff verify the document.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.RequiresAcknowledgment is true for an `information` requirement, which the family acknowledges\r\n(AB#19901); the enrollment service sets it from the type. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto.Translations holds the title and description\r\nin each site language, keyed by language code (`es`, `zh`, ...), machine-translated when the requirement\r\nis saved (AB#20368); it is absent until the requirement is translated."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDtoPaginatedItemsViewModel:
       type: object
       properties:
@@ -57335,6 +57609,17 @@ components:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementResponseDto'
           nullable: true
       additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementTranslationDto:
+      type: object
+      properties:
+        title:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: A requirement's title and description in one language. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RequirementTranslationDto.Description is absent when the requirement has none.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RolePersonasNamespaceDto:
       type: object
       properties:
@@ -59294,6 +59579,8 @@ components:
         canVerifyMilitaryPeaceOfficers:
           type: boolean
         canOverridePriority:
+          type: boolean
+        canSaveSettings:
           type: boolean
       additionalProperties: false
       description: 'What the current user may use in the enrollment admin app, calculated from their access token.'
@@ -66834,6 +67121,19 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    EnrollmentApi.EnrollmentRegistrations.V1.RegistrationOverrideCodeMessage:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        code:
+          type: string
+          nullable: true
+        label:
+          type: string
+          nullable: true
+      additionalProperties: false
     EnrollmentApi.EnrollmentRegistrations.V1.RegistrationProgramSchoolMessage:
       type: object
       properties:
@@ -66954,6 +67254,13 @@ components:
           format: int32
         programSchool:
           $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationProgramSchoolMessage'
+        overrideCodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnrollmentApi.EnrollmentRegistrations.V1.RegistrationOverrideCodeMessage'
+          description: "The override codes of the student's enrollment for the registration's school year, as the registration stores\r\nthem. Empty when there are none (AB#20367)."
+          nullable: true
+          readOnly: true
       additionalProperties: false
     EnrollmentApi.EnrollmentRegistrations.V1.RegistrationSchoolMessage:
       type: object
