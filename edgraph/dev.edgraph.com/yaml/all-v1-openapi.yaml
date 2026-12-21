@@ -7395,6 +7395,109 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/results':
+    get:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20277: a lottery run's results for the View Applications screen - one row per application the run decided,\r\nwith the student's names, the school, the program, its priority structure, and the override and program rank the\r\nrun saw when it recorded the result. Any run status: a running run returns what it has recorded so far."
+      description: "`count` is the results matching the filters; `unfilteredCount` every result of the run. `facets`\r\n            lists the schools, programs (each `id` and `name`) and grades found anywhere in the run, whatever the\r\n            filters, so a filter only offers values that can match. `orderBy` is `offerStatus` (Offered,\r\n            Waitlisted, NotOffered, then waitlist position) or `waitlistPosition` (positioned results first); without\r\n            it, results are ordered by program, grade, then waitlist position. `desc` reverses the order's main key and\r\n            needs an `orderBy`. `pageSize` defaults to 100 and is at most 1000. Fields with no value (an override\r\n            staff never set, a waitlist position on an offered result) are left out of the JSON. A result recorded before\r\n            AB#20277 has today's names and no override or program rank."
+      operationId: GetApplicationRoundRunResults
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: The round.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: The run.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: pageIndex
+          in: query
+          description: Zero-based; default 0.
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          description: 'Default 100, at most 1000.'
+          schema:
+            type: integer
+            format: int32
+        - name: schoolId
+          in: query
+          description: Only results whose program is at this school.
+          schema:
+            type: string
+        - name: programId
+          in: query
+          description: Only results of this program.
+          schema:
+            type: string
+        - name: grade
+          in: query
+          description: 'Only results in this grade, e.g. `KG` or `01`.'
+          schema:
+            type: string
+        - name: orderBy
+          in: query
+          description: '`offerStatus` or `waitlistPosition`.'
+          schema:
+            type: string
+        - name: desc
+          in: query
+          description: Reverses orderBy.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultsPageDto'
+        '400':
+          description: "Bad Request. An id is not a Guid, the order is not recognised, desc has no order, or a page\r\n            index or size is negative."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/summary':
     get:
       tags:
@@ -55773,6 +55876,161 @@ components:
           nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The result's id.
+          format: uuid
+          nullable: true
+        applicationRoundRunId:
+          type: string
+          description: The run.
+          format: uuid
+          nullable: true
+        registrationId:
+          type: string
+          description: The registration the application belongs to.
+          format: uuid
+          nullable: true
+        applicationId:
+          type: string
+          description: The application.
+          format: uuid
+          nullable: true
+        studentId:
+          type: string
+          description: "The id the lottery ordered on: the student's Salesforce record id, or the registration id\r\n            when there is none."
+          nullable: true
+        studentFirstName:
+          type: string
+          description: The student's first name.
+          nullable: true
+        studentLastName:
+          type: string
+          description: The student's last name.
+          nullable: true
+        schoolId:
+          type: string
+          description: The program's school; absent when it is not known.
+          format: uuid
+          nullable: true
+        schoolName:
+          type: string
+          description: The program's school name; `Unknown school` when it is not known.
+          nullable: true
+        programId:
+          type: string
+          description: The program.
+          format: uuid
+          nullable: true
+        programName:
+          type: string
+          description: The program's name; `Unknown program` when it is not known.
+          nullable: true
+        programCode:
+          type: string
+          description: The program's code.
+          nullable: true
+        grade:
+          type: string
+          description: The grade the lottery placed the student in.
+          nullable: true
+        priorityStructure:
+          type: string
+          description: "`General`, `DualLanguage`, `ApplicationBased`, `Ranking` or\r\n            `PreK`; absent when the program had none chosen."
+          nullable: true
+        preferenceRank:
+          type: integer
+          description: The family's rank of this choice.
+          format: int32
+        priority:
+          type: integer
+          description: "The number the application competed with: the override when there was one, else the\r\n            calculated priority."
+          format: int32
+        priorityOverride:
+          type: integer
+          description: Staff's override; absent when there was none.
+          format: int32
+          nullable: true
+        programRank:
+          type: integer
+          description: The school's rank (Ranking programs); absent when there was none.
+          format: int32
+          nullable: true
+        lotteryNumber:
+          type: string
+          description: The registration's lottery number.
+          nullable: true
+        offerStatus:
+          type: string
+          description: '`Offered`, `Waitlisted` or `NotOffered`.'
+          nullable: true
+        waitlistPosition:
+          type: integer
+          description: Present only with `Waitlisted`.
+          format: int32
+          nullable: true
+      additionalProperties: false
+      description: "What a run decided for one application, and what it saw when it decided. The names, override and program rank are\r\nthe ones the run recorded, not today's. A result recorded before AB#20277 has today's names instead, and no override\r\nor program rank."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: One value a filter can offer.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetsDto:
+      type: object
+      properties:
+        schools:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetDto'
+        programs:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetDto'
+        grades:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+      description: 'Schools and programs ordered by name; grades in grade order (PK, KG, 01..12).'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultsPageDto:
+      type: object
+      properties:
+        pageIndex:
+          type: integer
+          description: 'The page read, zero-based.'
+          format: int32
+        pageSize:
+          type: integer
+          description: 'The page size used: 100 when none was asked for, at most 1000.'
+          format: int32
+        count:
+          type: integer
+          description: The results that match the filters.
+          format: int32
+        unfilteredCount:
+          type: integer
+          description: 'Every result of the run, whatever the filters.'
+          format: int32
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultDto'
+          description: The page's rows.
+        facets:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetsDto'
+      additionalProperties: false
+      description: "AB#20277: one page of a lottery run's results for the View Applications screen - one row per application the run\r\ndecided, with what the run saw."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryResponseDto:
       type: object
       properties:
