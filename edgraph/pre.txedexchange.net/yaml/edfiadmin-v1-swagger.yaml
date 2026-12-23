@@ -11104,6 +11104,9 @@ components:
             $ref: '#/components/schemas/EdfiAdminApi.EdfiAdmin.V1.ClaimSetDetailsResourceClaim'
           nullable: true
           readOnly: true
+        version:
+          type: string
+          nullable: true
       additionalProperties: false
     EdfiAdminApi.EdfiAdmin.V1.SaveClaimSetResponse:
       type: object
