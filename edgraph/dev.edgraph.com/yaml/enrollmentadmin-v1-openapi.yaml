@@ -438,6 +438,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/discard':
+    post:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20377: discards a Completed official run that has not been published, so the round can be run again (a round\r\nhas one official run at a time), and returns the run, now with `discardedBy` and `discardedDateTime`."
+      description: "The run keeps its results and stays in the run history; it is never published, and the round's lottery status no\r\nlonger counts it. The body is empty."
+      operationId: DiscardApplicationRoundRun
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: The round.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: The run.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The run was discarded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: "Nothing was written: the run is a simulation, is not Completed, is already published (including\r\n            published while the discard was being saved), or is already discarded. The problem's detail says which."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/logs':
     get:
       tags:
@@ -588,7 +653,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: "Nothing was written: the run is a simulation, is not Completed, or is already published; another\r\n            run of the round is published; or the run's inputs (applications, their grade, rank, priority, lottery number or\r\n            student, or the seats) no longer match the round, or it has no saved seats. The problem's detail says which, and\r\n            names what changed."
+          description: "Nothing was written: the run is a simulation, is not Completed, is already published, or was\r\n            discarded (AB#20377); another\r\n            run of the round is published; or the run's inputs (applications, their grade, rank, priority, lottery number or\r\n            student, or the seats) no longer match the round, or it has no saved seats. The problem's detail says which, and\r\n            names what changed."
           content:
             application/json:
               schema:
@@ -937,7 +1002,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: "An official run before the round's lottery run date, or while another official run is running,\r\n            or the round is published (AB#20282): a published round takes no more runs, simulations included."
+          description: "An official run before the round's lottery run date, or while another official run is running,\r\n            or while the round has a completed official run that is neither published nor discarded (AB#20377: one official run\r\n            at a time; discard it first - a failed or discarded run never blocks); or the round is published (AB#20282): a\r\n            published round takes no more runs, simulations included."
           content:
             application/json:
               schema:
@@ -11222,8 +11287,11 @@ components:
           type: string
           format: date-time
           nullable: true
+        lotteryStatus:
+          type: string
+          nullable: true
       additionalProperties: false
-      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear is the round's school year from the tenant's school-year catalog\r\n(`{schoolYearId, schoolYearCode, schoolYearLabel}`); a round stored before the catalog link existed has only\r\nits code in it."
+      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear is the round's school year from the tenant's school-year catalog\r\n(`{schoolYearId, schoolYearCode, schoolYearLabel}`); a round stored before the catalog link existed has only\r\nits code in it.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryStatus (AB#20377) is where the round's lottery stands - `NotStarted`, `Running`,\r\n`Failed`, `Unpublished` or `Published` - from its latest official run that is not discarded; derived\r\nat the read, and simulations never count."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDtoPaginatedItemsViewModel:
       type: object
       properties:
@@ -11324,6 +11392,15 @@ components:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSkippedApplicationDto'
           description: "AB#20282: the applications publish left alone; absent until published, and an\r\n            empty list when publish skipped none."
           nullable: true
+        discardedBy:
+          type: string
+          description: "AB#20377: who discarded the run; absent until discarded. A discarded run keeps its results and\r\n            stays in the history, is never published, and no longer blocks the round's next official run."
+          nullable: true
+        discardedDateTime:
+          type: string
+          description: 'AB#20377: when the run was discarded; absent until discarded.'
+          format: date-time
+          nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultDto:
@@ -11360,6 +11437,10 @@ components:
         studentLastName:
           type: string
           description: The student's last name.
+          nullable: true
+        studentLocalCode:
+          type: string
+          description: "AB#20377: the student's local code (district id) as the run saw it; absent when the\r\n            student has none."
           nullable: true
         schoolId:
           type: string
