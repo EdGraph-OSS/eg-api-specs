@@ -3723,6 +3723,26 @@ components:
           nullable: true
         enableKafkaCdc:
           type: boolean
+        runningSteps:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdfiAdminApi.EdfiAdmin.V1.InstanceDmsRunningStep'
+          nullable: true
+          readOnly: true
+      additionalProperties: false
+    EdfiAdminApi.EdfiAdmin.V1.InstanceDmsRunningStep:
+      type: object
+      properties:
+        step:
+          type: string
+          nullable: true
+        schoolYear:
+          type: integer
+          format: int32
+          nullable: true
+        startedAt:
+          type: string
+          nullable: true
       additionalProperties: false
     EdfiAdminApi.EdfiAdmin.V1.InstanceDmsYear:
       type: object
