@@ -4424,6 +4424,12 @@ paths:
           description: Substring of the log message.
           schema:
             type: string
+        - name: orderBy
+          in: query
+          description: 'Order of the lines: `loggedDateTime asc` (the default when omitted) or `loggedDateTime desc`.'
+          schema:
+            pattern: ^loggedDateTime( (asc|desc|ASC|DESC))?$
+            type: string
       responses:
         '401':
           description: Unauthorized. The request requires authentication. The OAuth bearer token was either not provided or is invalid. The operation may succeed once authentication has been successfully completed.
