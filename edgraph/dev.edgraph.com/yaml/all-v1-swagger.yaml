@@ -15041,6 +15041,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/settings/{code}':
+    put:
+      tags:
+        - Enrollment Admin / Settings
+      summary: "Creates or updates one of the tenant's enrollment settings. Needs the EnrollmentAdmin.Admin role or the Super\r\nAdmin persona; the tenant's role does not matter (AB#20342)."
+      operationId: SaveEnrollmentSetting
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: code
+          in: path
+          description: 'customBranding, enrollmentGlobalConfiguration, policyAcknowledgements, enrollmentTenantDNS, enrollmentScreenConfiguration or enrollmentPathwayScreens.'
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The setting was saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsApi.TenantSettings.V1.SetTenantSettingResponse'
+        '400':
+          description: 'The code is not an enrollment setting, or the value is missing; nothing was saved.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/settings/publish':
     post:
       tags:
@@ -54001,8 +54066,12 @@ components:
         isOutOfDistrictNotAllowed:
           type: boolean
           nullable: true
+        programDescription:
+          maxLength: 2000
+          type: string
+          nullable: true
       additionalProperties: false
-      description: "The body of a Program creation. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.SchoolId, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.ProgramTypeId and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.RequirementIds are record ids of existing rows; the service copies their display\r\nfields onto the program and rejects an id it cannot find. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.PriorityStructure is one of\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.ProgramPriorityStructures.Names, or null to create the program with none chosen.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.IsOutOfDistrictNotAllowed true means only students who live in the district may apply;\r\nnull or false creates the program open to everyone."
+      description: "The body of a Program creation. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.SchoolId, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.ProgramTypeId and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.RequirementIds are record ids of existing rows; the service copies their display\r\nfields onto the program and rejects an id it cannot find. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.PriorityStructure is one of\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.ProgramPriorityStructures.Names, or null to create the program with none chosen.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.IsOutOfDistrictNotAllowed true means only students who live in the district may apply;\r\nnull or false creates the program open to everyone.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateProgramRequestDto.ProgramDescription is what the program is, as rich text up to 2,000 characters, which families see in\r\nthe program details in place of the general sentence; null or empty creates the program with none."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.CreateRegistrationRequestDto:
       required:
         - contacts
@@ -54551,6 +54620,13 @@ components:
           description: A current student stays in the program they are in.
       additionalProperties: false
       description: Which ways of registering a round offers. Each is on or off; one left out is off.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SaveEnrollmentSettingRequestDto:
+      type: object
+      properties:
+        value:
+          nullable: true
+      additionalProperties: false
+      description: 'The new value of an enrollment setting, replacing the stored one.'
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.SetContactEmployeeVerifiedRequestDto:
       required:
         - isEmployeeVerified
@@ -55014,12 +55090,16 @@ components:
         isOutOfDistrictNotAllowed:
           type: boolean
           nullable: true
+        programDescription:
+          maxLength: 2000
+          type: string
+          nullable: true
         priorityStructure:
           type: string
           description: "Which priority list the program's applicants are ranked by: one of\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.ProgramPriorityStructures.Names. Unlike every other field here, leaving it out of\r\nthe body is not the same as sending null:\r\n<list type=\"bullet\"><item>not in the body - the program keeps the priority structure it has;</item><item>`null` - the priority structure is cleared, the program has none chosen;</item><item>a name - the priority structure is replaced.</item></list>"
           nullable: true
       additionalProperties: false
-      description: "The body of a Program update. The school never changes; the program type and the requirement\r\nset are replaced from the ids given here (an empty list clears the requirements).\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto.IsOutOfDistrictNotAllowed left out or null keeps the program's stored value, so a\r\ncaller that does not carry it cannot reopen the program to out-of-district applicants by saving it."
+      description: "The body of a Program update. The school never changes; the program type and the requirement\r\nset are replaced from the ids given here (an empty list clears the requirements).\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto.IsOutOfDistrictNotAllowed left out or null keeps the program's stored value, so a\r\ncaller that does not carry it cannot reopen the program to out-of-district applicants by saving it.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramRequestDto.ProgramDescription left out or null keeps the program's stored description, the same way; an empty\r\nstring clears it. At most 2,000 characters of rich text."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.UpdateProgramSchoolYearsRequestDto:
       required:
         - schoolYears
@@ -60859,6 +60939,8 @@ components:
         canVerifyMilitaryPeaceOfficers:
           type: boolean
         canOverridePriority:
+          type: boolean
+        canSaveSettings:
           type: boolean
       additionalProperties: false
       description: 'What the current user may use in the enrollment admin app, calculated from their access token.'
