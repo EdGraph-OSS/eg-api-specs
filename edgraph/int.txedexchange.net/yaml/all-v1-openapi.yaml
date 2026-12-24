@@ -48628,6 +48628,42 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Services.EdFiAdmin.UseCases.DmsJobHistoryEntry'
+  '/tenants/{tenantId}/edfiadmin/instances/{instanceId}/kafka':
+    get:
+      tags:
+        - v1
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: instanceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.DmsKafkaYear'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.DmsKafkaYear'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.DmsKafkaYear'
   '/tenants/{tenantId}/edfiadmin/jobs/{jobId}/executions/{executionId}/logs':
     get:
       tags:
@@ -61248,6 +61284,46 @@ components:
           type: string
           nullable: true
       additionalProperties: false
+    EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.DmsKafkaYear:
+      type: object
+      properties:
+        schoolYear:
+          type: integer
+          format: int32
+        read:
+          type: boolean
+        readAt:
+          type: string
+          format: date-time
+        projectionState:
+          type: string
+          nullable: true
+        recoveryRequired:
+          type: boolean
+        waiting:
+          type: integer
+          format: int64
+          nullable: true
+        oldestWaitingAgeSeconds:
+          type: number
+          format: double
+          nullable: true
+        heartbeat:
+          type: string
+          nullable: true
+        heartbeatAgeSeconds:
+          type: number
+          format: double
+          nullable: true
+        capture:
+          type: string
+          nullable: true
+        capturedHeartbeatAgeSeconds:
+          type: number
+          format: double
+          nullable: true
+      additionalProperties: false
+      description: 'A fact that is not known is null in the JSON, not left out as the API does elsewhere.'
     EdGraph.Platform.HttpAggregators.Tenant.Api.Controllers.v1.EdFiAdminController+CreateApplicationApiClientBody:
       type: object
       properties:
