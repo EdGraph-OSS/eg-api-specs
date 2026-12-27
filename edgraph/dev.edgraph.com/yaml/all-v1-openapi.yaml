@@ -60942,6 +60942,8 @@ components:
           type: boolean
         canSaveSettings:
           type: boolean
+        canManageWaitlists:
+          type: boolean
       additionalProperties: false
       description: 'What the current user may use in the enrollment admin app, calculated from their access token.'
     EdGraph.HttpAggregators.Tenant.Api.Services.EnrollmentAdminAccess.EnrollmentAdminAccessItem:
