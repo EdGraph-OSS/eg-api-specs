@@ -663,7 +663,7 @@ paths:
       tags:
         - Enrollment Admin / ApplicationRounds
       summary: "AB#20277: a lottery run's results for the View Applications screen - one row per application the run decided,\r\nwith the student's names, the school, the program, its priority structure, and the override and program rank the\r\nrun saw when it recorded the result. Any run status: a running run returns what it has recorded so far."
-      description: "`count` is the results matching the filters; `unfilteredCount` every result of the run. `facets`\r\n            lists the schools, programs (each `id` and `name`) and grades found anywhere in the run, whatever the\r\n            filters, so a filter only offers values that can match. `orderBy` is `offerStatus` (Offered,\r\n            Waitlisted, NotOffered, then waitlist position) or `waitlistPosition` (positioned results first); without\r\n            it, results are ordered by program, grade, then waitlist position. `desc` reverses the order's main key and\r\n            needs an `orderBy`. `pageSize` defaults to 100 and is at most 1000. Fields with no value (an override\r\n            staff never set, a waitlist position on an offered result) are left out of the JSON. A result recorded before\r\n            AB#20277 has today's names and no override or program rank."
+      description: "`count` is the results matching the filters; `unfilteredCount` every result of the run. `facets`\r\n            lists the schools, programs (each `id` and `name`) and grades found anywhere in the run, whatever the\r\n            filters, so a filter only offers values that can match. `orderBy` is `offerStatus` (Offered,\r\n            Waitlisted, NotOffered, then waitlist position), `waitlistPosition` (positioned results first), or (AB#20480)\r\n            `studentName` (last, then first), `schoolName`, `programName`, `grade` (in grade order),\r\n            `priorityStructure`, `preferenceRank`, `priority`, `programRank` or `lotteryNumber` (as a\r\n            number); those put a result with no value last in both directions, and equal values in student name, then choice,\r\n            order. Without an `orderBy`, results are ordered by program, grade, then waitlist position. `desc`\r\n            reverses the order's main key and needs an `orderBy`. `pageSize` defaults to 100 and is at most 1000.\r\n            Fields with no value (an override staff never set, a waitlist position on an offered result) are left out of the\r\n            JSON. A result recorded before AB#20277 has today's names and no override or program rank, and a search finds it\r\n            by its application id only."
       operationId: GetApplicationRoundRunResults
       parameters:
         - name: tenantId
@@ -715,7 +715,7 @@ paths:
             type: string
         - name: orderBy
           in: query
-          description: '`offerStatus` or `waitlistPosition`.'
+          description: One of the orders above.
           schema:
             type: string
         - name: desc
@@ -724,6 +724,16 @@ paths:
           schema:
             type: boolean
             default: false
+        - name: offerStatus
+          in: query
+          description: 'Only results the run decided this way: `Offered`, `Waitlisted` or `NotOffered`.'
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: "Only results where every word (the first five) is part of the student's first or last name or\r\n            local id, the program's name or code, or the application id, in any case."
+          schema:
+            type: string
       responses:
         '401':
           description: Unauthorized
@@ -750,7 +760,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultsPageDto'
         '400':
-          description: "Bad Request. An id is not a Guid, the order is not recognised, desc has no order, or a page\r\n            index or size is negative."
+          description: "Bad Request. An id is not a Guid, the order or offer status is not recognised, desc has no\r\n            order, or a page index or size is negative."
           content:
             application/json:
               schema:
