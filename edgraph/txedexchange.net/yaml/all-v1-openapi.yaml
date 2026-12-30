@@ -7305,6 +7305,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/discard':
+    post:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20377: discards a Completed official run that has not been published, so the round can be run again (a round\r\nhas one official run at a time), and returns the run, now with `discardedBy` and `discardedDateTime`."
+      description: "The run keeps its results and stays in the run history; it is never published, and the round's lottery status no\r\nlonger counts it. The body is empty."
+      operationId: DiscardApplicationRoundRun
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: The round.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: The run.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The run was discarded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: "Nothing was written: the run is a simulation, is not Completed, is already published (including\r\n            published while the discard was being saved), or is already discarded. The problem's detail says which."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
   '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/logs':
     get:
       tags:
@@ -7389,6 +7454,242 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DataSyncApi.JobExecutionLog.V1.JobExecutionLogEntryPaginatedItemsViewModel'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/publish':
+    post:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20282: publishes an official run's results onto the round's applications - offer status, waitlist position\r\nand, for a new offer, a deadline 14 days from now - and returns the run, now with `publishedBy`,\r\n`publishedDateTime` and the applications it skipped. A round is published once: offers go out from it."
+      description: "An application whose offer status is no longer Pending is skipped (`OfferStatusSet`), and so is one whose\r\nregistration changed while publish wrote it (`ChangedDuringPublish`); both are listed in\r\n`skippedApplications` for staff to look at. Safe to call again after a failure part way: it writes only what\r\nis left. The body is empty."
+      operationId: PublishApplicationRoundRun
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: The round.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: The run.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The run was published.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: "Nothing was written: the run is a simulation, is not Completed, is already published, or was\r\n            discarded (AB#20377); another\r\n            run of the round is published; or the run's inputs (applications, their grade, rank, priority, lottery number or\r\n            student, or the seats) no longer match the round, or it has no saved seats. The problem's detail says which, and\r\n            names what changed."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/results':
+    get:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20277: a lottery run's results for the View Applications screen - one row per application the run decided,\r\nwith the student's names, the school, the program, its priority structure, and the override and program rank the\r\nrun saw when it recorded the result. Any run status: a running run returns what it has recorded so far."
+      description: "`count` is the results matching the filters; `unfilteredCount` every result of the run. `facets`\r\n            lists the schools, programs (each `id` and `name`) and grades found anywhere in the run, whatever the\r\n            filters, so a filter only offers values that can match. `orderBy` is `offerStatus` (Offered,\r\n            Waitlisted, NotOffered, then waitlist position), `waitlistPosition` (positioned results first), or (AB#20480)\r\n            `studentName` (last, then first), `schoolName`, `programName`, `grade` (in grade order),\r\n            `priorityStructure`, `preferenceRank`, `priority`, `programRank` or `lotteryNumber` (as a\r\n            number); those put a result with no value last in both directions, and equal values in student name, then choice,\r\n            order. Without an `orderBy`, results are ordered by program, grade, then waitlist position. `desc`\r\n            reverses the order's main key and needs an `orderBy`. `pageSize` defaults to 100 and is at most 1000.\r\n            Fields with no value (an override staff never set, a waitlist position on an offered result) are left out of the\r\n            JSON. A result recorded before AB#20277 has today's names and no override or program rank, and a search finds it\r\n            by its application id only."
+      operationId: GetApplicationRoundRunResults
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: The round.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: The run.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: pageIndex
+          in: query
+          description: Zero-based; default 0.
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          description: 'Default 100, at most 1000.'
+          schema:
+            type: integer
+            format: int32
+        - name: schoolId
+          in: query
+          description: Only results whose program is at this school.
+          schema:
+            type: string
+        - name: programId
+          in: query
+          description: Only results of this program.
+          schema:
+            type: string
+        - name: grade
+          in: query
+          description: 'Only results in this grade, e.g. `KG` or `01`.'
+          schema:
+            type: string
+        - name: orderBy
+          in: query
+          description: One of the orders above.
+          schema:
+            type: string
+        - name: desc
+          in: query
+          description: Reverses orderBy.
+          schema:
+            type: boolean
+            default: false
+        - name: offerStatus
+          in: query
+          description: 'Only results the run decided this way: `Offered`, `Waitlisted` or `NotOffered`.'
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: "Only results where every word (the first five) is part of the student's first or last name or\r\n            local id, the program's name or code, or the application id, in any case."
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultsPageDto'
+        '400':
+          description: "Bad Request. An id is not a Guid, the order or offer status is not recognised, desc has no\r\n            order, or a page index or size is negative."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: 'The run could not be found, or is a run of another round.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/applicationrounds/{id}/runs/{runId}/summary':
+    get:
+      tags:
+        - Enrollment Admin / ApplicationRounds
+      summary: "AB#20278: a lottery run's summary for the Review Lottery Run screen - one row per school, program and grade the\r\nrun saved seats for or recorded results in, with the seats the run saved when it ran and its results counted by\r\nstatus, plus the run's total seats and applications. Any run status: a running run returns what it has recorded\r\nso far. `seats` and `totalSeats` are null for a run from before seats were saved."
+      operationId: GetApplicationRoundRunSummary
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: runId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryResponseDto'
         '404':
           description: 'The run could not be found, or is a run of another round.'
           content:
@@ -7578,7 +7879,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'An official run before the round''s lottery run date, or while another official run is running.'
+          description: "An official run before the round's lottery run date, or while another official run is running,\r\n            or while the round has a completed official run that is neither published nor discarded (AB#20377: one official run\r\n            at a time; discard it first - a failed or discarded run never blocks); or the round is published (AB#20282): a\r\n            published round takes no more runs, simulations included."
           content:
             application/json:
               schema:
@@ -8205,7 +8506,7 @@ paths:
       tags:
         - Enrollment Admin / Applications
       summary: "Lists Applications (AB#19979): one row per Registration Application across the tenant, sorted by the student's\r\nlast then first name, with the program, its school and the registration's round."
-      description: "`search` matches, word by word, the student's first or last name or local code, the program's name or code,\r\n            the program school's name or the application id. `schoolLocalCode` and `programId` are\r\n            comma-separated, any of which matches. `priorityStructure` is `General`, `DualLanguage`,\r\n            `ApplicationBased`, `Ranking` or `PreK`. `eligibilityStatus` is `NotReviewed`,\r\n            `Eligible` or `NotEligible`; `offerStatus``Pending`, `Offered`, `Waitlisted`\r\n            or `NotOffered`; `decisionStatus``Pending`, `Accepted`, `Declined` or\r\n            `Expired`. `pathwayCode` is `CurrentStudent` or `NewStudent`. Removed applications are\r\n            listed only with `includeRemoved=true`, and counted in `removedCount` either way. A campus persona\r\n            sees only the applications to its schools' programs."
+      description: "`search` matches, word by word, the student's first or last name or local code, the program's name or code,\r\n            the program school's name or the application id. `schoolLocalCode` and `programId` are\r\n            comma-separated, any of which matches. `priorityStructure` is `General`, `DualLanguage`,\r\n            `ApplicationBased`, `Ranking` or `PreK`. `eligibilityStatus` is `NotReviewed`,\r\n            `Eligible` or `NotEligible`; `offerStatus``Pending`, `Offered`, `Waitlisted`,\r\n            `NotOffered` or `RemovedFromWaitlist`; `decisionStatus``Pending`, `Accepted`, `Declined` or\r\n            `Expired`. `pathwayCode` is `CurrentStudent` or `NewStudent`. Removed applications are\r\n            listed only with `includeRemoved=true`, and counted in `removedCount` either way. A campus persona\r\n            sees only the applications to its schools' programs."
       operationId: GetEnrollmentApplications
       parameters:
         - name: tenantId
@@ -10970,7 +11271,7 @@ paths:
       tags:
         - Enrollment Admin / Programs
       summary: 'Lists the Registration Applications referencing a Program, ordered by student last name then first name.'
-      description: "`search` matches the student's name or local code, up to 100 characters. The status filters\r\n            (AB#19823) are optional and all hold on the application that names the program, each a name matched\r\n            without regard to case: `eligibilityStatus` NotReviewed, Eligible or NotEligible; `offerStatus` Pending,\r\n            Offered, Waitlisted or NotOffered; `decisionStatus` Pending, Accepted, Declined or Expired.\r\n            `count` is the number of applications matching the search and the filters."
+      description: "`search` matches the student's name or local code, up to 100 characters. The status filters\r\n            (AB#19823) are optional and all hold on the application that names the program, each a name matched\r\n            without regard to case: `eligibilityStatus` NotReviewed, Eligible or NotEligible; `offerStatus` Pending,\r\n            Offered, Waitlisted, NotOffered or RemovedFromWaitlist; `decisionStatus` Pending, Accepted, Declined or Expired.\r\n            `count` is the number of applications matching the search and the filters."
       operationId: GetProgramApplications
       parameters:
         - name: tenantId
@@ -11771,7 +12072,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
         '412':
-          description: 'Accepted or Declined on an application that was not offered, or the registration is Exited.'
+          description: 'Accepted or Declined on an application that was not offered, accepting a declined or expired offer when no seat is available any more, or the registration is Exited.'
           content:
             application/json:
               schema:
@@ -11943,7 +12244,7 @@ paths:
       tags:
         - Enrollment Admin / Registrations
       summary: "Changes what happened to one Application in the lottery (AB#19813), for example offering a seat to a\r\nwaitlisted student. Body: `{ \"offerStatus\": \"Offered\" }`; the status is Offered, Waitlisted or\r\nNotOffered. It takes no note (AB#19843)."
-      description: "Every application starts Pending and nothing sets it back (AB#19843): once an application has a result it is\r\nonly changed. The waitlist position is left as it is. Who set it and when are recorded with it. Returns the\r\nwhole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does, with `offerStatus`,\r\n`offerStatusBy` and `offerStatusDateTime` on the application."
+      description: "Every application starts Pending and nothing sets it back (AB#19843): once an application has a result it is\r\nonly changed. Offered takes a seat (AB#20337), so it is refused when none is left, with\r\n`no_seats_available`, or when no Seat Capacity is set, with `seat_capacity_not_set`. An application\r\nremoved from its waitlist (AB#20343) is not changed again. Who set it and when are recorded with it. Returns the\r\nwhole registration, as M:EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.EnrollmentAdminController.GetEnrollmentRegistration(System.String,System.String,System.Threading.CancellationToken) does, with `offerStatus`,\r\n`offerStatusBy` and `offerStatusDateTime` on the application. Campus Admin and Campus Admin Plus offer\r\na seat only to an application at waitlist position 1 (AB#20370); any other offer from them is refused with 403."
       operationId: UpdateEnrollmentRegistrationApplicationOfferStatus
       parameters:
         - name: tenantId
@@ -12012,6 +12313,12 @@ paths:
                 $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
         '404':
           description: The resource could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: 'No seat is available to offer, or the application was removed from its waitlist.'
           content:
             application/json:
               schema:
@@ -15505,6 +15812,286 @@ paths:
                 $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
         '409':
           description: The externalDataSourceStudentId belongs to a student with a different studentLocalCode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/waitlists/options':
+    get:
+      tags:
+        - Enrollment Admin / Waitlists
+      summary: "Lists what a waitlist is chosen by (AB#20288): the district's next school year and the later ones, and one school\r\nyear's programs with the grades they serve."
+      description: 'The programs are those on any of the year''s rounds, limited to the caller''s schools.'
+      operationId: GetEnrollmentWaitlistOptions
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: schoolYear
+          in: query
+          description: Optional. The school year's code to list programs for; defaults to the district's next year.
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: The caller may not open the waitlists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistOptionsResponseDto'
+  '/tenants/{tenantId}/enrollmentadmin/waitlists/registrations/{registrationId}/applications/{applicationId}/offer':
+    post:
+      tags:
+        - Enrollment Admin / Waitlists
+      summary: "Offers a waitlisted student a seat (AB#20337). The family has 14 days to answer, and everyone below moves up one\r\nplace. Body: `{ \"sendEmail\": true }`."
+      description: "Campus Admin and Campus Admin Plus offer only to the student at position 1, and only at their own schools'\r\nprograms; District Admin and above offer at any position. The position is read when the offer is made. Returns the\r\nstudent's name, the position they held and the deadline, for the confirmation message."
+      operationId: OfferEnrollmentWaitlistSeat
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: registrationId
+          in: path
+          description: 'The entry''s registration, from the waitlist.'
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: applicationId
+          in: path
+          description: 'The entry''s application, from the waitlist.'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.OfferWaitlistSeatRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.OfferWaitlistSeatRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.OfferWaitlistSeatRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.OfferWaitlistSeatRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: The caller may not offer seats.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The seat was offered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistActionResponseDto'
+        '404':
+          description: 'The registration could not be found, or its program is at a school outside the caller''s schools.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: "Nothing was written. `title` says why: `no_seats_available`, `seat_capacity_not_set`,\r\n            `not_first_on_waitlist`, `not_on_waitlist` (offered, removed or changed meanwhile) or `still_changing`\r\n            (try again)."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/waitlists/registrations/{registrationId}/applications/{applicationId}/remove':
+    post:
+      tags:
+        - Enrollment Admin / Waitlists
+      summary: "Takes a student off a waitlist for good (AB#20343): the application's offer status becomes RemovedFromWaitlist and\r\neveryone below moves up one place. Body: `{ \"reason\": \"...\", \"sendEmail\": true }`; the reason is required."
+      description: "District Admin and above only. There is no undo. The seat counts do not change. Returns the student's name and the\r\nposition they held, for the confirmation message."
+      operationId: RemoveFromEnrollmentWaitlist
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: registrationId
+          in: path
+          description: 'The entry''s registration, from the waitlist.'
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: applicationId
+          in: path
+          description: 'The entry''s application, from the waitlist.'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: ''
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RemoveFromWaitlistRequestDto'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RemoveFromWaitlistRequestDto'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RemoveFromWaitlistRequestDto'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RemoveFromWaitlistRequestDto'
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: The caller may not remove students from a waitlist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The student was removed from the waitlist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistActionResponseDto'
+        '400':
+          description: 'The reason is missing or longer than 1,000 characters.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The registration could not be found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '412':
+          description: "Nothing was written. `title` says why: `not_on_waitlist` (offered, removed or changed\r\n            meanwhile) or `still_changing` (try again)."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+  '/tenants/{tenantId}/enrollmentadmin/waitlists':
+    get:
+      tags:
+        - Enrollment Admin / Waitlists
+      summary: "Reads one waitlist (AB#20288): the students waiting for one program and grade in one school year, across every\r\nround, in position order, with the seat and offer counts."
+      description: "The whole list comes in one response. A grade nobody waits for returns no entries. The choices for the three\r\nparameters come from `waitlists/options`."
+      operationId: GetEnrollmentWaitlist
+      parameters:
+        - name: tenantId
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: string
+        - name: schoolYear
+          in: query
+          description: 'The school year''s code, "2027-2028".'
+          required: true
+          schema:
+            type: string
+        - name: programId
+          in: query
+          description: ''
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: grade
+          in: query
+          description: 'The grade code, "KG".'
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '403':
+          description: 'The caller may not open the waitlists, or the program''s school is outside the caller''s schools.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails'
+        '500':
+          description: Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.Common.Errors.Core.ProblemDetails'
+        '200':
+          description: The requested resource was successfully retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistResponseDto'
+        '400':
+          description: 'The school year, program or grade is missing.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Microsoft.AspNetCore.Mvc.ValidationProblemDetails'
+        '404':
+          description: The program could not be found.
           content:
             application/json:
               schema:
@@ -53249,10 +53836,6 @@ components:
           type: integer
           format: int32
           nullable: true
-        enrolled:
-          type: integer
-          format: int32
-          nullable: true
         seatsAvailable:
           type: integer
           format: int32
@@ -53296,6 +53879,15 @@ components:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.GeoPositionRequestDto'
           nullable: true
       additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.OfferWaitlistSeatRequestDto:
+      type: object
+      properties:
+        sendEmail:
+          type: boolean
+          description: Whether to email the parent the offer. True when left out.
+          nullable: true
+      additionalProperties: false
+      description: The body of an offer from the waitlist hub (AB#20337).
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.PolygonRequestDto:
       required:
         - rings
@@ -53543,6 +54135,22 @@ components:
           description: 'Why the document was rejected, required and at most 2,000 characters; the family is shown it.'
       additionalProperties: false
       description: The body of a document rejection.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RemoveFromWaitlistRequestDto:
+      required:
+        - reason
+      type: object
+      properties:
+        reason:
+          maxLength: 1000
+          minLength: 1
+          type: string
+          description: 'Why the student is removed, at most 1,000 characters. Required. Kept for staff: the family never sees it.'
+        sendEmail:
+          type: boolean
+          description: Whether to email the parent. True when left out.
+          nullable: true
+      additionalProperties: false
+      description: The body of a removal from a waitlist (AB#20343).
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Requests.EnrollmentAdmin.RoundAlertRequestDto:
       type: object
       properties:
@@ -55591,7 +56199,7 @@ components:
         isDeleted:
           type: boolean
       additionalProperties: false
-      description: "One application on the Applications list. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.StudentId is absent until the registration is linked to a\r\nstudent record. The program and school fields are absent when the program no longer resolves, the round fields\r\nwhen the registration has no round. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.PriorityStructure is `General`, `DualLanguage`,\r\n`ApplicationBased`, `Ranking` or `PreK`. The statuses are by name, as on the registration:\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.EligibilityStatus NotReviewed, Eligible or NotEligible; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.OfferStatus Pending, Offered,\r\nWaitlisted or NotOffered; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.DecisionStatus Pending, Accepted, Declined or Expired.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.IsDeleted is an application staff removed."
+      description: "One application on the Applications list. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.StudentId is absent until the registration is linked to a\r\nstudent record. The program and school fields are absent when the program no longer resolves, the round fields\r\nwhen the registration has no round. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.PriorityStructure is `General`, `DualLanguage`,\r\n`ApplicationBased`, `Ranking` or `PreK`. The statuses are by name, as on the registration:\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.EligibilityStatus NotReviewed, Eligible or NotEligible; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.OfferStatus Pending, Offered,\r\nWaitlisted, NotOffered or RemovedFromWaitlist; EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.DecisionStatus Pending, Accepted, Declined or Expired.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListItemDto.IsDeleted is an application staff removed."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationListPageDto:
       type: object
       properties:
@@ -55726,8 +56334,11 @@ components:
           type: string
           format: date-time
           nullable: true
+        lotteryStatus:
+          type: string
+          nullable: true
       additionalProperties: false
-      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear is the round's school year from the tenant's school-year catalog\r\n(`{schoolYearId, schoolYearCode, schoolYearLabel}`); a round stored before the catalog link existed has only\r\nits code in it."
+      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear is the round's school year from the tenant's school-year catalog\r\n(`{schoolYearId, schoolYearCode, schoolYearLabel}`); a round stored before the catalog link existed has only\r\nits code in it.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryStatus (AB#20377) is where the round's lottery stands - `NotStarted`, `Running`,\r\n`Failed`, `Unpublished` or `Published` - from its latest official run that is not discarded; derived\r\nat the read, and simulations never count."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDtoPaginatedItemsViewModel:
       type: object
       properties:
@@ -55813,8 +56424,281 @@ components:
           description: "How many applications the run did not offer a seat, because the student was offered one\r\n            higher up their own ranking. Absent for a failed run and for a run completed before it was counted."
           format: int32
           nullable: true
+        publishedBy:
+          type: string
+          description: 'AB#20282: who published the run''s results onto the applications; absent until published.'
+          nullable: true
+        publishedDateTime:
+          type: string
+          description: "AB#20282: when the run was published; absent until published. An offer expires 14\r\n            days after it."
+          format: date-time
+          nullable: true
+        skippedApplications:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSkippedApplicationDto'
+          description: "AB#20282: the applications publish left alone; absent until published, and an\r\n            empty list when publish skipped none."
+          nullable: true
+        discardedBy:
+          type: string
+          description: "AB#20377: who discarded the run; absent until discarded. A discarded run keeps its results and\r\n            stays in the history, is never published, and no longer blocks the round's next official run."
+          nullable: true
+        discardedDateTime:
+          type: string
+          description: 'AB#20377: when the run was discarded; absent until discarded.'
+          format: date-time
+          nullable: true
       additionalProperties: false
       description: "One lottery run of a round - the audit record of what was run, on what, and what came out. A round\r\nis run many times; each run is its own record. Every field the service holds is passed through. The run's\r\nround is in EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.ApplicationRound, and its status, times, UJF execution id and error in\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResponseDto.JobExecution (AB#19895)."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The result's id.
+          format: uuid
+          nullable: true
+        applicationRoundRunId:
+          type: string
+          description: The run.
+          format: uuid
+          nullable: true
+        registrationId:
+          type: string
+          description: The registration the application belongs to.
+          format: uuid
+          nullable: true
+        applicationId:
+          type: string
+          description: The application.
+          format: uuid
+          nullable: true
+        studentId:
+          type: string
+          description: "The id the lottery ordered on: the student's Salesforce record id, or the registration id\r\n            when there is none."
+          nullable: true
+        studentFirstName:
+          type: string
+          description: The student's first name.
+          nullable: true
+        studentLastName:
+          type: string
+          description: The student's last name.
+          nullable: true
+        studentLocalCode:
+          type: string
+          description: "AB#20377: the student's local code (district id) as the run saw it; absent when the\r\n            student has none."
+          nullable: true
+        schoolId:
+          type: string
+          description: The program's school; absent when it is not known.
+          format: uuid
+          nullable: true
+        schoolName:
+          type: string
+          description: The program's school name; `Unknown school` when it is not known.
+          nullable: true
+        programId:
+          type: string
+          description: The program.
+          format: uuid
+          nullable: true
+        programName:
+          type: string
+          description: The program's name; `Unknown program` when it is not known.
+          nullable: true
+        programCode:
+          type: string
+          description: The program's code.
+          nullable: true
+        grade:
+          type: string
+          description: The grade the lottery placed the student in.
+          nullable: true
+        priorityStructure:
+          type: string
+          description: "`General`, `DualLanguage`, `ApplicationBased`, `Ranking` or\r\n            `PreK`; absent when the program had none chosen."
+          nullable: true
+        preferenceRank:
+          type: integer
+          description: The family's rank of this choice.
+          format: int32
+        priority:
+          type: integer
+          description: "The number the application competed with: the override when there was one, else the\r\n            calculated priority."
+          format: int32
+        priorityOverride:
+          type: integer
+          description: Staff's override; absent when there was none.
+          format: int32
+          nullable: true
+        programRank:
+          type: integer
+          description: The school's rank (Ranking programs); absent when there was none.
+          format: int32
+          nullable: true
+        lotteryNumber:
+          type: string
+          description: The registration's lottery number.
+          nullable: true
+        offerStatus:
+          type: string
+          description: '`Offered`, `Waitlisted` or `NotOffered`.'
+          nullable: true
+        waitlistPosition:
+          type: integer
+          description: Present only with `Waitlisted`.
+          format: int32
+          nullable: true
+      additionalProperties: false
+      description: "What a run decided for one application, and what it saw when it decided. The names, override and program rank are\r\nthe ones the run recorded, not today's. A result recorded before AB#20277 has today's names instead, and no override\r\nor program rank."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: One value a filter can offer.
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetsDto:
+      type: object
+      properties:
+        schools:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetDto'
+        programs:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetDto'
+        grades:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+      description: 'Schools and programs ordered by name; grades in grade order (PK, KG, 01..12).'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultsPageDto:
+      type: object
+      properties:
+        pageIndex:
+          type: integer
+          description: 'The page read, zero-based.'
+          format: int32
+        pageSize:
+          type: integer
+          description: 'The page size used: 100 when none was asked for, at most 1000.'
+          format: int32
+        count:
+          type: integer
+          description: The results that match the filters.
+          format: int32
+        unfilteredCount:
+          type: integer
+          description: 'Every result of the run, whatever the filters.'
+          format: int32
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultDto'
+          description: The page's rows.
+        facets:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunResultFacetsDto'
+      additionalProperties: false
+      description: "AB#20277: one page of a lottery run's results for the View Applications screen - one row per application the run\r\ndecided, with what the run saw."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSkippedApplicationDto:
+      type: object
+      properties:
+        registrationId:
+          type: string
+          description: The application's registration.
+          format: uuid
+          nullable: true
+        applicationId:
+          type: string
+          description: The application.
+          format: uuid
+          nullable: true
+        offerStatus:
+          type: string
+          description: "The offer status it had then: `Pending`, `Offered`, `Waitlisted`,\r\n            `NotOffered`…"
+          nullable: true
+        reason:
+          type: string
+          description: "`OfferStatusSet` (it already had a result) or `ChangedDuringPublish` (its\r\n            registration changed while publish wrote it)."
+          nullable: true
+      additionalProperties: false
+      description: 'AB#20282: an application publish left alone, for staff to look at.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryResponseDto:
+      type: object
+      properties:
+        totalSeats:
+          type: integer
+          description: "The rows' seats added up, an over-committed (negative) row counting as 0. Null when the run\r\n            saved no seats (a run from before seats were saved)."
+          format: int32
+          nullable: true
+        applications:
+          type: integer
+          description: 'Every result the run recorded: one per application it considered.'
+          format: int32
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryRowDto'
+          description: 'Ordered by school name, program name, then grade.'
+      additionalProperties: false
+      description: "AB#20278: a lottery run's summary for the Review Lottery Run screen - the seats the run saved when it ran, and its\r\nresults counted by status, one row per school, program and grade."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundRunSummaryRowDto:
+      type: object
+      properties:
+        schoolId:
+          type: string
+          description: Null when the program's school is not known.
+          format: uuid
+          nullable: true
+        schoolName:
+          type: string
+          description: '`Unknown school` when the program''s school is not known.'
+          nullable: true
+        programId:
+          type: string
+          description: The program's id.
+          format: uuid
+          nullable: true
+        programName:
+          type: string
+          description: "The name the run saved; for a row without saved seats the program's current name, or\r\n            `Unknown program`."
+          nullable: true
+        grade:
+          type: string
+          description: The grade.
+          nullable: true
+        seats:
+          type: integer
+          description: "The run's saved net seats, signed: negative means over-committed. Null when the run saved none\r\n            for this program and grade."
+          format: int32
+          nullable: true
+        applicants:
+          type: integer
+          description: 'The run''s results for this program and grade, whatever their status.'
+          format: int32
+        offered:
+          type: integer
+          description: 'Of those, offered a seat.'
+          format: int32
+        waitlisted:
+          type: integer
+          description: 'Of those, waitlisted.'
+          format: int32
+        notOffered:
+          type: integer
+          description: 'Of those, not offered a seat because the student was offered one higher up their ranking.'
+          format: int32
+      additionalProperties: false
+      description: One program and grade of a run's summary.
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundWindowMutationResultDto:
       type: object
       properties:
@@ -56623,10 +57507,6 @@ components:
           type: integer
           format: int32
           nullable: true
-        enrolled:
-          type: integer
-          format: int32
-          nullable: true
         seatStatus:
           type: string
         seatsAvailable:
@@ -57370,7 +58250,7 @@ components:
         decisionStatus:
           type: string
       additionalProperties: false
-      description: "An application on a list row, listed in the family's preference order: EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.PreferenceRank is that\r\norder, 1 first. A deleted application is not listed, so the ranks can skip its number. Its EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.EligibilityStatus (NotReviewed, Eligible, NotEligible),\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.OfferStatus (Pending until a result exists - AB#19843 - then Offered, Waitlisted or NotOffered) and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.DecisionStatus\r\n(Pending, Accepted, Declined, Expired) replaced the single application status (AB#19823). The program\r\nfields are absent when the program is deleted or unreadable. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.SeatStatus is `Accepting`,\r\n`WaitlistOnly`, `NotAccepting` or `Unavailable`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.Priority is the calculated\r\npriority and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.PriorityOverride an admin's override of it, kept apart. They and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.ProgramRank are as on the record, absent until set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.QualifiedPriorities is every priority the application qualifies for, lowest first; it is\r\nempty until the priority check has run, and when the application qualifies for none. Read-only."
+      description: "An application on a list row, listed in the family's preference order: EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.PreferenceRank is that\r\norder, 1 first. A deleted application is not listed, so the ranks can skip its number. Its EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.EligibilityStatus (NotReviewed, Eligible, NotEligible),\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.OfferStatus (Pending until a result exists - AB#19843 - then Offered, Waitlisted, NotOffered or RemovedFromWaitlist) and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.DecisionStatus\r\n(Pending, Accepted, Declined, Expired) replaced the single application status (AB#19823). The program\r\nfields are absent when the program is deleted or unreadable. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.SeatStatus is `Accepting`,\r\n`WaitlistOnly`, `NotAccepting` or `Unavailable`. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.Priority is the calculated\r\npriority and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.PriorityOverride an admin's override of it, kept apart. They and\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.ProgramRank are as on the record, absent until set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListApplicationDto.QualifiedPriorities is every priority the application qualifies for, lowest first; it is\r\nempty until the priority check has run, and when the application qualifies for none. Read-only."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.RegistrationListItemDto:
       type: object
       properties:
@@ -58352,6 +59232,185 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.CapacityListItemDto'
+      additionalProperties: false
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistActionResponseDto:
+      type: object
+      properties:
+        registrationId:
+          type: string
+          format: uuid
+          nullable: true
+        applicationId:
+          type: string
+          format: uuid
+          nullable: true
+        studentFirstName:
+          type: string
+          nullable: true
+        studentLastName:
+          type: string
+          nullable: true
+        waitlistPosition:
+          type: integer
+          format: int32
+        offerExpiresDate:
+          type: string
+          format: date-time
+          nullable: true
+      additionalProperties: false
+      description: "What an offer or a removal did, for its confirmation message. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistActionResponseDto.WaitlistPosition is the place the student\r\nheld until then. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistActionResponseDto.OfferExpiresDate is the family's deadline to answer; absent for a removal."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistCountsDto:
+      type: object
+      properties:
+        seatCapacity:
+          type: integer
+          format: int32
+          nullable: true
+        offersSent:
+          type: integer
+          format: int32
+        awaitingResponse:
+          type: integer
+          format: int32
+        accepted:
+          type: integer
+          format: int32
+        declined:
+          type: integer
+          format: int32
+        expired:
+          type: integer
+          format: int32
+        available:
+          type: integer
+          format: int32
+          nullable: true
+        waitlisted:
+          type: integer
+          format: int32
+      additionalProperties: false
+      description: "The seats and offers behind a waitlist, worked out on every read across every round of the school year.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistCountsDto.OffersSent is every offer ever sent: awaiting response, accepted, declined and expired add up to it.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistCountsDto.Available is the Seat Capacity less the offers awaiting response or accepted: negative when more seats\r\nwere offered than there are, and absent when EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistCountsDto.SeatCapacity is."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistEntryDto:
+      type: object
+      properties:
+        waitlistPosition:
+          type: integer
+          format: int32
+          nullable: true
+        registrationId:
+          type: string
+          format: uuid
+          nullable: true
+        applicationId:
+          type: string
+          format: uuid
+          nullable: true
+        studentFirstName:
+          type: string
+          nullable: true
+        studentLastName:
+          type: string
+          nullable: true
+        studentLocalCode:
+          type: string
+          nullable: true
+        preferenceRank:
+          type: integer
+          format: int32
+        applicationRoundId:
+          type: string
+          format: uuid
+          nullable: true
+        roundCode:
+          type: string
+          nullable: true
+        roundLabel:
+          type: string
+          nullable: true
+        priority:
+          type: integer
+          format: int32
+          nullable: true
+        priorityOverride:
+          type: integer
+          format: int32
+          nullable: true
+        lotteryNumber:
+          type: string
+          nullable: true
+        firstSubmittedDateTime:
+          type: string
+          format: date-time
+          nullable: true
+      additionalProperties: false
+      description: "One student on a waitlist. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistEntryDto.WaitlistPosition runs 1 to n across every round of the school year; it is\r\nabsent only when renumbering the list failed, and the entry is then last. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistEntryDto.PreferenceRank is where the\r\nfamily ranked this program. EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistEntryDto.Priority is the one the list is ordered by, lower first: the override when\r\nstaff set one."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistOptionsResponseDto:
+      type: object
+      properties:
+        schoolYear:
+          type: string
+        schoolYears:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistSchoolYearOptionDto'
+        programs:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistProgramOptionDto'
+      additionalProperties: false
+      description: "What a waitlist is chosen by: the district's next school year and the later ones, earliest first, and the programs on\r\nany round of EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistOptionsResponseDto.SchoolYear, by name."
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistProgramDto:
+      type: object
+      properties:
+        programId:
+          type: string
+          format: uuid
+          nullable: true
+        programCode:
+          type: string
+          nullable: true
+        programName:
+          type: string
+          nullable: true
+        school:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.SchoolRefDto'
+      additionalProperties: false
+      description: 'The program a waitlist is for, identified by EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistProgramDto.ProgramId, and the school it runs at.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistProgramOptionDto:
+      type: object
+      properties:
+        program:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistProgramDto'
+        grades:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+      description: 'A program a waitlist can be chosen for, with every grade it serves, lowest first.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistResponseDto:
+      type: object
+      properties:
+        program:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistProgramDto'
+        schoolYear:
+          type: string
+        grade:
+          type: string
+        counts:
+          $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistCountsDto'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistEntryDto'
+      additionalProperties: false
+      description: 'One waitlist, whole: one program and grade in one school year, in position order.'
+    EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WaitlistSchoolYearOptionDto:
+      type: object
+      properties:
+        schoolYearCode:
+          type: string
+        schoolYearLabel:
+          type: string
       additionalProperties: false
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.WindowDependencyDto:
       type: object
@@ -59621,6 +60680,8 @@ components:
         canOverridePriority:
           type: boolean
         canSaveSettings:
+          type: boolean
+        canManageWaitlists:
           type: boolean
       additionalProperties: false
       description: 'What the current user may use in the enrollment admin app, calculated from their access token.'
@@ -67022,8 +68083,9 @@ components:
         - Waitlisted
         - NotOffered
         - Pending
+        - RemovedFromWaitlist
       type: string
-      description: "What happened to an entry in the lottery (AB#19813). Every entry starts PENDING (AB#19843), so UNSPECIFIED\r\nnever appears on a response. On a request UNSPECIFIED and PENDING are refused: nothing sets an entry back to\r\nPENDING. While an entry is PENDING the family may reorder or remove it; after that, neither."
+      description: "What happened to an entry in the lottery (AB#19813). Every entry starts PENDING (AB#19843), so UNSPECIFIED\r\nnever appears on a response. On a request UNSPECIFIED and PENDING are refused: nothing sets an entry back to\r\nPENDING. While an entry is PENDING the family may reorder or remove it; after that, neither.\r\nREMOVED_FROM_WAITLIST (AB#20310) is reported, never set here: only EnrollmentWaitlists.RemoveFromWaitlist sets it, and\r\nnothing changes it afterwards."
     EnrollmentApi.EnrollmentRegistrations.V1.PathwayMessage:
       type: object
       properties:
@@ -67167,6 +68229,16 @@ components:
           description: "Who last changed the application - staff, the parent or the system - and when (ISO 8601) (AB#20069). Unset\r\nwhen nothing was ever recorded. Read-only."
           nullable: true
         lastModifiedDateTime:
+          type: string
+          nullable: true
+        removedFromWaitlistNote:
+          type: string
+          description: 'Set while offerStatus is REMOVED_FROM_WAITLIST (AB#20343): staff''s reason, who, and when (ISO 8601). For staff only.'
+          nullable: true
+        removedFromWaitlistBy:
+          type: string
+          nullable: true
+        removedFromWaitlistDateAndTime:
           type: string
           nullable: true
       additionalProperties: false
