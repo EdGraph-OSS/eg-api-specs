@@ -1295,7 +1295,7 @@ paths:
     get:
       tags:
         - Enrollment Admin / ApplicationRounds
-      summary: 'Gets a round by id, with its windows and their states as of now.'
+      summary: "Gets a round by id, with its windows and their states as of now, and how many applications and programs a lottery\r\nrun of it would read now (AB#20530). The two counts are omitted when they could not be read."
       operationId: GetApplicationRoundById
       parameters:
         - name: tenantId
@@ -11687,8 +11687,16 @@ components:
         lotteryStatus:
           type: string
           nullable: true
+        lotteryApplicationCount:
+          type: integer
+          format: int32
+          nullable: true
+        lotteryProgramCount:
+          type: integer
+          format: int32
+          nullable: true
       additionalProperties: false
-      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear is the round's school year from the tenant's school-year catalog\r\n(`{schoolYearId, schoolYearCode, schoolYearLabel}`); a round stored before the catalog link existed has only\r\nits code in it.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryStatus (AB#20377) is where the round's lottery stands - `NotStarted`, `Running`,\r\n`Failed`, `Unpublished` or `Published` - from its latest official run that is not discarded; derived\r\nat the read, and simulations never count."
+      description: "An application round: a named enrollment period in a school year, identified by\r\n(EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Code, EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear). EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.State and each window's state are\r\nderived by the service at the moment of the read - NotYetOpen, Open or Closed - and never stored.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.Programs are the programs parents/guardians can apply to in the round, in the order they\r\nwere saved; page GET programs?applicationRoundId= for their program type, school and grades.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryRunDateTime is when the lottery runs (UTC), absent when none is set.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.SchoolYear is the round's school year from the tenant's school-year catalog\r\n(`{schoolYearId, schoolYearCode, schoolYearLabel}`); a round stored before the catalog link existed has only\r\nits code in it.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryStatus (AB#20377) is where the round's lottery stands - `NotStarted`, `Running`,\r\n`Failed`, `Unpublished` or `Published` - from its latest official run that is not discarded; derived\r\nat the read, and simulations never count.\r\nEdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryApplicationCount and EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDto.LotteryProgramCount (AB#20530) are the applications a lottery\r\nrun of the round would read now, and the programs they name. Only the read of one round carries them, and it omits\r\nthem when they could not be read."
     EdGraph.HttpAggregators.Tenant.Api.Controllers.v1.ViewModels.Responses.EnrollmentAdmin.ApplicationRoundResponseDtoPaginatedItemsViewModel:
       type: object
       properties:
